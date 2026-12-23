@@ -2,13 +2,13 @@
 // Sticky chapter marker — Progress timeline + hover-expand label
 //
 // Right-side fixed wayfinding. A single thin vertical line with
-// 6 ticks for sections (Intro through Contact). An amber fill grows
+// 5 ticks for sections (Intro through Beyond the Code). An amber fill grows
 // from the top of the line as the user scrolls the page. Default
 // state: only the active section's number is visible (e.g. "03").
 // Hover any link to expand it into the full label.
 //
 // Hidden during hero — fades in once the user crosses into Experience.
-// Stays visible all the way through Contact (the previous near-footer
+// Stays visible all the way to the footer (the previous near-footer
 // gate was removed — the rail is the way back to the top from anywhere).
 // The "00 · Intro" link lets the reader jump back to the hero from
 // any other section. Hidden on viewports ≤900px.
@@ -23,7 +23,6 @@ const sections = [
   { id: 'stack',      n: '02', label: 'Stack'           },
   { id: 'projects',   n: '03', label: 'Projects'        },
   { id: 'beyond',     n: '04', label: 'Beyond the Code' },
-  { id: 'contact',    n: '05', label: 'Contact'         },
 ];
 ---
 
@@ -239,7 +238,7 @@ const sections = [
 
   // ─── Hero gate ─────────────────────────────────────────────
   // Visible while past the hero. No near-footer hide anymore — the
-  // rail stays visible through Contact so the reader always has the
+  // rail stays visible to the footer so the reader always has the
   // "00 · Intro" link available to jump back to the top.
   const nav  = document.querySelector<HTMLElement>('.chapter-nav');
   const hero = document.querySelector<HTMLElement>('#hero');

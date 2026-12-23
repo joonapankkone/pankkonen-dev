@@ -418,7 +418,7 @@ code, pre, .mono {
 }
 
 .btn-disabled {
-  opacity: 0.38;
+  opacity: 0.75;
   cursor: not-allowed;
   pointer-events: none;
 }

@@ -41,16 +41,15 @@ Hand-built with Astro: one page, no runtime framework, Lighthouse 100 on desktop
 
 pankkonen.dev is a single-page CV and portfolio. It aims to read like an editorial site rather than a résumé template: deep navy, a serif display face, scroll-triggered motion and one amber accent that is used sparingly.
 
-The page has six chapters:
+The page has five chapters:
 
 | # | Chapter | What it shows |
 |---|---------|---------------|
-| 00 | **Intro** | Name, tagline, availability status and portrait |
+| 00 | **Intro** | Name, tagline, availability status, contact links and portrait |
 | 01 | **Experience** | Two-track timeline with work on one side and studies on the other |
-| 02 | **Stack** | Tools in four categories: Data & ML, Infrastructure, AI Workflow, Web |
+| 02 | **Stack** | Tools in four categories: Data & Python, Machine learning, AI & agents, Cloud & DevOps |
 | 03 | **Projects** | Three case studies. Each one expands into a detail panel with animated stats |
 | 04 | **Beyond the Code** | Full-bleed ambient video about competitive sim racing |
-| 05 | **Contact** | Email, GitHub and LinkedIn |
 
 ## Highlights
 
@@ -149,12 +148,12 @@ src/
 ├── pages/
 │   └── index.astro             # Page composition, hero, scroll-reveal observer
 ├── components/
-│   ├── ChapterMarker.astro     # Sticky right-rail wayfinder (00–05)
+│   ├── ChapterMarker.astro     # Sticky right-rail wayfinder (00–04)
 │   ├── Experience.astro        # Two-track work / study timeline
 │   ├── Stack.astro             # Four-category tool index
 │   ├── Projects.astro          # Case-study cards, expanding panel, stat count-up
 │   ├── Beyond.astro            # Full-bleed ambient video section
-│   ├── Contact.astro           # Contact links and footer
+│   ├── Footer.astro            # Contact links and colophon
 │   └── *Divider.astro          # Five section transitions
 └── styles/
     └── global.css              # Design tokens, base typography, shared motion

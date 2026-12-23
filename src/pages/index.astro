@@ -4,7 +4,7 @@ import Experience from '../components/Experience.astro';
 import Stack from '../components/Stack.astro';
 import Projects from '../components/Projects.astro';
 import Beyond from '../components/Beyond.astro';
-import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
 import ChapterMarker from '../components/ChapterMarker.astro';
 import StackDivider from '../components/StackDivider.astro';
 import ProjectsDivider from '../components/ProjectsDivider.astro';
@@ -23,7 +23,7 @@ import BeyondBottomDivider from '../components/BeyondBottomDivider.astro';
         <span class="eyebrow-divider" aria-hidden="true"></span>
         <div class="hero-status">
           <span class="status-dot"></span>
-          <span class="mono status-text">Open to opportunities</span>
+          <span class="mono status-text">Open to AI &amp; data roles</span>
         </div>
       </div>
 
@@ -32,11 +32,19 @@ import BeyondBottomDivider from '../components/BeyondBottomDivider.astro';
       </h1>
 
       <p class="hero-tagline" id="hero-tagline">
-        Data. Code. Systems.<br />
+        Data. Code. AI.<br />
         <span class="hero-italic">+ 2× world champion.</span>
       </p>
 
-      <a href="#contact" class="btn btn-ghost" id="hero-cta">Contact ↓</a>
+      <!-- id="contact" keeps old pankkonen.dev/#contact links working -->
+      <div class="hero-links" id="contact">
+        <a href="mailto:joonapankkone@gmail.com" class="btn btn-ghost hero-email">joonapankkone@gmail.com</a>
+        <!-- Paired so they wrap to the next row together -->
+        <div class="hero-links-pair">
+          <a href="https://linkedin.com/in/joona-pankkonen-b67463351" class="btn btn-ghost" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+          <a href="https://github.com/joonapankkone" class="btn btn-ghost" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+      </div>
 
     </div>
 
@@ -88,15 +96,14 @@ import BeyondBottomDivider from '../components/BeyondBottomDivider.astro';
   <!-- 04 · BEYOND THE CODE -->
   <Beyond />
 
-  <!-- Tight-edge ambient bleed: beyond the code → contact -->
+  <!-- Tight-edge ambient bleed: beyond the code → footer -->
   <BeyondBottomDivider />
 
-  <!-- 05 · CONTACT -->
-  <Contact />
+  <Footer />
 
   <!-- Sticky right-rail wayfinder. Placed last in DOM so keyboard tab    -->
   <!-- order reaches it AFTER the main content (skip-link → hero CTA →   -->
-  <!-- project cards → contact links → chapter rail → top of page).      -->
+  <!-- project cards → footer links → chapter rail → top of page).      -->
   <ChapterMarker />
 
 </Layout>
@@ -198,10 +205,22 @@ import BeyondBottomDivider from '../components/BeyondBottomDivider.astro';
     text-transform: uppercase;
   }
 
-  /* ─── Single CTA ───────────────────────────────────────────── */
+  /* ─── Contact links ────────────────────────────────────────── */
   /* `.btn` / `.btn-ghost` rules live in global.css.                */
-  #hero-cta {
-    align-self: flex-start; /* prevent flex-column stretch to full width */
+  .hero-links,
+  .hero-links-pair {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  /* #contact should show the whole hero, not just the buttons */
+  .hero-links {
+    scroll-margin-top: 80vh;
+  }
+
+  .hero-email {
+    color: var(--text);
   }
 
   /* ─── Right column: photo ───────────────────────────────────── */
@@ -317,7 +336,7 @@ import BeyondBottomDivider from '../components/BeyondBottomDivider.astro';
   #hero-eyebrow-row,
   #hero-name,
   #hero-tagline,
-  #hero-cta {
+  #contact {
     animation: heroStaggerReveal 0.7s cubic-bezier(0.215, 0.61, 0.355, 1) both;
   }
 
@@ -330,14 +349,14 @@ import BeyondBottomDivider from '../components/BeyondBottomDivider.astro';
   #hero-eyebrow-row { animation-duration: 0.6s; animation-delay: 0.10s; }
   #hero-name        { animation-duration: 0.7s; animation-delay: 0.25s; }
   #hero-tagline     { animation-duration: 0.6s; animation-delay: 0.45s; }
-  #hero-cta         { animation-duration: 0.5s; animation-delay: 0.60s; }
+  #contact         { animation-duration: 0.5s; animation-delay: 0.60s; }
 
   /* Reduced motion: skip the entrance — hold rest state immediately. */
   @media (prefers-reduced-motion: reduce) {
     #hero-eyebrow-row,
     #hero-name,
     #hero-tagline,
-    #hero-cta,
+    #contact,
     #hero-image {
       animation: none;
       opacity: 1;
