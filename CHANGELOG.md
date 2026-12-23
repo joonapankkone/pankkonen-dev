@@ -1,0 +1,62 @@
+# Changelog
+
+Notable changes to [pankkonen.dev](https://pankkonen.dev) are listed here, newest first.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version numbers follow [Semantic Versioning](https://semver.org/), read for a website:
+
+- **Major:** the site is rebuilt, or public URLs stop working
+- **Minor:** sections, features or content are added, redesigned or removed
+- **Patch:** fixes that leave the content and structure as they were
+
+## [Unreleased]
+
+## [1.1.0] - 2026-12-24
+
+The site now points at AI and data roles, and the Projects section works differently. The reasoning is in the [design record](docs/design/specs/2026-12-24-ai-data-refresh.md).
+
+### Added
+
+- Thesis project, *Forecasting S&P 500 Returns*, marked as work in progress
+- One small SVG figure per project (`ProjectVisual.astro`)
+- Contact links in the hero, and a footer that repeats them
+- Inline icon set (`Icon.astro`), based on Bootstrap Icons
+- This changelog, and an index of the design documents
+
+### Changed
+
+- Projects: a list next to one large view on wide screens, an accordion at 900 px and below. This replaces the card grid with its expanding panel and count-up numbers
+- Project write-ups cut to short labelled rows, such as question, method and result
+- Tagline, status line, page title and description now name data and AI
+- Stack regrouped into Data & Python, Machine learning, AI & agents, and Cloud & DevOps
+- Experience heading and the Harvia entry rewritten around data and automation
+- Social preview image redrawn to match the hero, with a versioned URL so that LinkedIn fetches the new one
+- README describes the current site only. Its build log moved to this file
+
+### Removed
+
+- Contact section. `/#contact` still works and leads to the hero
+- Future Factory project
+
+### Fixed
+
+- Used car project: the cars in the data were unsold, not sold, and the final model was tuned by hand, not with Optuna
+- White text on the blue buttons now meets WCAG AA contrast
+- Chapter rail no longer overlaps body text on narrow desktops
+- `package-lock.json` carries the same version as `package.json`
+
+## [1.0.0] - 2026-05-06
+
+First public release, live on [pankkonen.dev](https://pankkonen.dev).
+
+### Added
+
+- Single-page portfolio built with Astro and Tailwind CSS: hero, Experience, Stack, Projects, Beyond the Code and Contact
+- Design tokens, typography and spacing scale
+- Scroll reveals and section dividers in CSS, with reduced-motion support
+- Chapter rail for finding your way around the page
+- Full-bleed video section that plays only while it is on screen
+- Automatic deploys from `main` to Cloudflare Workers
+
+[Unreleased]: https://github.com/joonapankkone/pankkonen-dev/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/joonapankkone/pankkonen-dev/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/joonapankkone/pankkonen-dev/releases/tag/v1.0.0

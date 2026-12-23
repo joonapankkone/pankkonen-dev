@@ -1,7 +1,7 @@
 # Beyond the Code — Full-Bleed Video Treatment + About/Beyond Copy Refresh — Design Spec
 
 **Date:** 2026-05-01
-**Status:** LOCKED (approved by Joona, ready for implementation plan)
+**Status:** Shipped in 1.0.0. The layout is current, the copy has changed since
 
 ---
 

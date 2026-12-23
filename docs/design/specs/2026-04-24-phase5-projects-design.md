@@ -1,6 +1,6 @@
 # Phase 5 — Projects Section Design Spec
 **Date:** 2026-04-24
-**Status:** LOCKED
+**Status:** Superseded by [AI and data refresh](2026-12-24-ai-data-refresh.md)
 
 ---
 

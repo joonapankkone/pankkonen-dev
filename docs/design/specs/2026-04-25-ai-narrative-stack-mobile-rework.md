@@ -1,7 +1,7 @@
 # AI Narrative + Stack 4th Card + Project Copy + Mobile Card Expand — Design Spec
 
 **Date:** 2026-04-25
-**Status:** LOCKED (approved by Joona, ready for implementation plan)
+**Status:** Superseded by [AI and data refresh](2026-12-24-ai-data-refresh.md)
 
 ---
 

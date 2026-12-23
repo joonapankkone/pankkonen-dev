@@ -2,7 +2,7 @@
 
 # pankkonen.dev
 
-**Personal portfolio of Joona Pankkonen, an IT engineering student working on data, AI and systems.**<br/>
+**Personal portfolio of Joona Pankkonen, an IT engineering student working on data and AI.**<br/>
 Hand-built with Astro: one page, no runtime framework, Lighthouse 100 on desktop.
 
 [![Live site](https://img.shields.io/badge/live-pankkonen.dev-F59E0B?style=flat-square&labelColor=0B1220)](https://pankkonen.dev)
@@ -34,6 +34,7 @@ Hand-built with Astro: one page, no runtime framework, Lighthouse 100 on desktop
 - [Architecture](#architecture)
 - [Getting started](#getting-started)
 - [Deployment](#deployment)
+- [Changelog and design documents](#changelog-and-design-documents)
 - [How it was built](#how-it-was-built)
 - [License](#license)
 
@@ -48,16 +49,16 @@ The page has five chapters:
 | 00 | **Intro** | Name, tagline, availability status, contact links and portrait |
 | 01 | **Experience** | Two-track timeline with work on one side and studies on the other |
 | 02 | **Stack** | Tools in four categories: Data & Python, Machine learning, AI & agents, Cloud & DevOps |
-| 03 | **Projects** | Three case studies. Each one expands into a detail panel with animated stats |
+| 03 | **Projects** | Three case studies in a list-and-view layout, each with its own small figure |
 | 04 | **Beyond the Code** | Full-bleed ambient video about competitive sim racing |
 
 ## Highlights
 
-- **Ships almost no JavaScript.** Astro renders everything to static HTML at build time. The client-side scripts are small vanilla `IntersectionObserver` handlers, and no animation library or UI framework loads at runtime.
+- **Ships almost no JavaScript.** Astro renders everything to static HTML at build time. The client-side scripts are small and vanilla: `IntersectionObserver` handlers and the project switcher. No animation library or UI framework loads at runtime.
 - **Motion built only from CSS keyframes.** The hero has a staggered load-in, sections reveal as they scroll into view, and the five section dividers replay their sweep on every pass in both directions.
 - **Chapter rail.** A sticky marker on the right edge tracks the current section and expands into labels on hover.
-- **Expandable project cards.** One full-width panel opens below the card grid, and numeric stats count up when the panel appears.
-- **Video only when visible.** The *Beyond the Code* clip plays only while it is on screen. Mobile gets a lighter portrait encode, and reduced-motion users see a still poster frame.
+- **Projects that adapt.** On desktop a list switches one large view, and a project is always open. On small screens the same markup becomes an accordion that opens under the tapped row.
+- **Video only when visible.** The *Beyond the Code* clip plays only while it is on screen. Mobile gets a lighter 720p encode, and reduced-motion users see a still poster frame.
 - **Fast images.** The hero portrait is served as AVIF (29 KB), with WebP and JPEG fallbacks and a preload hint for LCP.
 
 ## Screenshots
@@ -68,7 +69,7 @@ The page has five chapters:
     <td width="28%" rowspan="2" valign="top"><img src=".github/assets/mobile.jpg" alt="Mobile layout of the hero section" /></td>
   </tr>
   <tr>
-    <td><img src=".github/assets/projects.jpg" alt="Projects section with three case-study cards" /></td>
+    <td><img src=".github/assets/projects.jpg" alt="Projects section with a project list and an open case study" /></td>
   </tr>
   <tr>
     <td colspan="2"><img src=".github/assets/beyond.jpg" alt="Beyond the Code section: full-bleed video still from the Esports WRC Knockout Trophy" /></td>
@@ -88,7 +89,7 @@ The page has five chapters:
 
 ## Performance
 
-Lighthouse results for the live production site:
+Lighthouse results for the live site, measured for version 1.0:
 
 | Category | Desktop | Mobile |
 |----------|:-------:|:------:|
@@ -151,15 +152,18 @@ src/
 │   ├── ChapterMarker.astro     # Sticky right-rail wayfinder (00–04)
 │   ├── Experience.astro        # Two-track work / study timeline
 │   ├── Stack.astro             # Four-category tool index
-│   ├── Projects.astro          # Case-study cards, expanding panel, stat count-up
+│   ├── Projects.astro          # Project list and view, accordion on small screens
+│   ├── ProjectVisual.astro     # One inline SVG figure per project
 │   ├── Beyond.astro            # Full-bleed ambient video section
+│   ├── Icon.astro              # Inline icon set (Bootstrap Icons)
 │   ├── Footer.astro            # Contact links and colophon
 │   └── *Divider.astro          # Five section transitions
 └── styles/
     └── global.css              # Design tokens, base typography, shared motion
 
 public/                         # Static assets: portrait, video, OG image, favicons
-docs/design/                    # Design specs and implementation plans per feature
+docs/design/                    # Design specs and plans, indexed in its README
+CHANGELOG.md                    # What changed in each release
 wrangler.toml                   # Cloudflare Workers static-assets config
 ```
 
@@ -193,35 +197,30 @@ flowchart LR
 
 Every push to `main` triggers a Cloudflare build. The `dist/` output is served as static assets from Cloudflare's edge network, as configured in [`wrangler.toml`](wrangler.toml). There is no server code and nothing to keep running.
 
+### Releasing
+
+1. Move the entries under *Unreleased* in [`CHANGELOG.md`](CHANGELOG.md) to a new version with today's date.
+2. Set the same version in `package.json` and `package-lock.json` with `npm version <version> --no-git-tag-version`.
+3. Commit, tag the commit as `v<version>` and push with `git push --follow-tags`.
+
+New commit messages follow [Conventional Commits](https://www.conventionalcommits.org).
+
+## Changelog and design documents
+
+- [`CHANGELOG.md`](CHANGELOG.md) lists what changed in each version.
+- [`docs/design/`](docs/design/README.md) explains why the larger design decisions were made, and which ones still apply.
+
 ## How it was built
 
 This site was built with AI pair-programming, and that is a deliberate part of the story. I set the architecture, the design direction and the quality bar. [Claude](https://claude.ai) did much of the implementation under my direction, across Claude Code, Cowork and Design.
 
-Every feature started as a written spec and an implementation plan, which are kept in [`docs/design/`](docs/design). Each plan was reviewed, executed and then refined by hand. The refinement covered animation debugging, responsive edge cases, micro-copy and visual polish.
-
-<details>
-<summary><strong>Build log</strong></summary>
-<br/>
-
-| Phase | Scope | Shipped |
-|-------|-------|---------|
-| 1 | Scaffolding: Astro, Tailwind, CSS motion | Apr 2026 |
-| 2 | Design system: tokens, fonts, layout primitives | Apr 2026 |
-| 3 | Hero: name, tagline, portrait, load stagger | Apr 2026 |
-| 4 | Experience timeline and Stack index | Apr 2026 |
-| 5 | Project cards and expanding detail panel | Apr 2026 |
-| 6 | Beyond the Code: full-bleed video stage | May 2026 |
-| 7 | Contact | May 2026 |
-| 8 | Polish and accessibility pass (Lighthouse 100/98) | May 2026 |
-| 9 | Cloudflare deployment with auto-deploy on push | May 2026 |
-| 10 | Custom domain, **v1.0 live** | May 2026 |
-
-</details>
+The larger features started as written specs, and the site was then refined by hand. That covered animation debugging, responsive edge cases, micro-copy and visual polish.
 
 ## License
 
 The source code is public so you can see how the site is built, and you are welcome to learn from it.
 Personal content is © 2026 Joona Pankkonen, all rights reserved. This covers the text, portrait, video and project write-ups, and none of it may be reused without permission.
+The icons come from [Bootstrap Icons](https://icons.getbootstrap.com) and are under the MIT licence.
 
 <div align="center">
 <br/>

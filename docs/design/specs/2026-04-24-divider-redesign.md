@@ -1,6 +1,6 @@
 # Section Divider Redesign Spec
 **Date:** 2026-04-24
-**Status:** LOCKED
+**Status:** Superseded. Each transition now has its own `*Divider.astro` component
 
 ---
 

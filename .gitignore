@@ -23,6 +23,7 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 
-# agent scratchpad (local brainstorm notes, not source)
+# agent scratchpad and local settings, not source
+.claude/
 .superpowers/
 dist.stale.*/
