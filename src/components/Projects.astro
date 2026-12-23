@@ -1,20 +1,23 @@
 ---
+import ProjectVisual from './ProjectVisual.astro';
+import Icon from './Icon.astro';
 // Projects — Section 03
-// Apple product-grid pattern: cards stay visible, full-width panel opens below.
-// Ref: docs/design/specs/2026-04-24-phase5-projects-design.md
+// Desktop: a list on the left switches the large view on the right, and one
+// project is always open. ≤900px: the same markup becomes an accordion, so a
+// project opens right under the row that was tapped.
 
-type Stat = { value: string; label: string };
-type Link = { href: string; label: string; style: 'primary' | 'ghost'; disabled?: boolean };
+type Row = { label: string; text: string };
+type Link = { href: string; label: string; icon: 'github' | 'play'; disabled?: boolean };
 
 type Project = {
   id: string;
   badge: string;
-  accent: 'amber' | 'blue' | 'cyan';   // badge tint per category
+  accent: 'amber' | 'blue' | 'cyan';
   title: string;
   teaser: string;
+  visual: 'thesis' | 'car' | 'site';
+  rows: Row[];
   tags: string[];
-  stats: Stat[];
-  paragraphs: string[];
   links: Link[];
 };
 
@@ -24,22 +27,18 @@ const projects: Project[] = [
     badge: 'Thesis · WIP',
     accent: 'blue',
     title: 'Forecasting S&P 500 Returns',
-    teaser:
-      'Bachelor’s thesis: can machine learning beat simply holding the index? ARIMA, tree-based and LSTM models tested over multiple years.',
+    teaser: 'Can machine learning beat simply holding the index?',
+    visual: 'thesis',
+    rows: [
+      { label: 'Question', text: 'Can machine learning beat the long-term return of the S&P 500?' },
+      { label: 'Method', text: 'ARIMA, tree-based and LSTM models at three horizons, from one day to about three months, tested walk-forward. The models drive a long/cash strategy that is compared with buy-and-hold, transaction costs included.' },
+      { label: 'Status', text: 'Work in progress. Results follow when the thesis is finished in 2027.' },
+    ],
     tags: ['Python', 'ARIMA', 'LSTM', 'Tree-based models', 'Walk-forward', 'Backtesting', 'Time series'],
-    stats: [
-      { value: '3', label: 'model families compared' },
-      { value: '3', label: 'horizons · 1 day to ~3 months' },
-      { value: 'Walk-forward', label: 'evaluation · multiple years' },
-    ],
-    paragraphs: [
-      'The question is whether machine learning can beat the long-term return of the S&P 500. I compare ARIMA, tree-based and LSTM models at three horizons: one day, about one month and about three months. Each model is tested walk-forward, so it only ever sees data that was available at the time.',
-      'Good forecasts do not always make a good strategy. The models therefore drive a long/cash strategy that is compared with buy-and-hold, including how sensitive the result is to transaction costs. The work is in progress, and results will be added when the thesis is finished in 2027.',
-    ],
     // Private until the thesis is published: then set disabled to false
     // and shorten the label to 'GitHub'.
     links: [
-      { href: 'https://github.com/joonapankkone/sp500-ml-thesis', label: 'GitHub · private for now', style: 'ghost', disabled: true },
+      { href: 'https://github.com/joonapankkone/sp500-ml-thesis', label: 'GitHub · private for now', icon: 'github', disabled: true },
     ],
   },
   {
@@ -47,20 +46,17 @@ const projects: Project[] = [
     badge: 'Data & ML',
     accent: 'amber',
     title: 'Used Car Price Prediction',
-    teaser:
-      'Predicting used car prices across 2.6M listings with three ensemble models and honest segment-level results.',
+    teaser: 'A price model built on 2.6M car listings.',
+    visual: 'car',
+    rows: [
+      { label: 'Problem', text: 'Estimate a fair US price from a car’s specs, equipment and location.' },
+      { label: 'Method', text: 'Our student team processed 2.6M listings with Polars and compared XGBoost, CatBoost and LightGBM. Claude and ChatGPT were part of our workflow, from prototyping to code review and documentation.' },
+      { label: 'Result', text: 'CatBoost won: R² 0.96 and a mean error of $2,136, against targets of 0.88 and $3,000.' },
+      { label: 'Tuning', text: 'Optuna’s parameters, tuned on a sample, did not carry over to the full data, so the final model was tuned by hand.' },
+    ],
     tags: ['Python', 'Polars', 'XGBoost', 'CatBoost', 'LightGBM', 'Optuna', 'scikit-learn', 'Claude', 'ChatGPT'],
-    stats: [
-      { value: '2,600,000', label: 'rows processed' },
-      { value: '0.96',      label: 'R² · beat 0.88 target' },
-      { value: '2,136',     label: 'MAE USD · beat $3k target' },
-    ],
-    paragraphs: [
-      'We built a full ML pipeline for used car price prediction: 2.6M rows processed with Polars, careful feature engineering to avoid target leakage, and a three-model comparison between XGBoost, CatBoost (ordered boosting), and LightGBM. Tuning ran through Optuna\'s Bayesian search with K-fold cross-validation.',
-      'Evaluation went beyond global R²; we broke down MAE and RMSE by segment to identify where models struggled. We also found that every car in the data was still unsold when it was collected, so we dropped the planned time-on-market model. Delivered as a team-led project using an AI-augmented workflow; we leveraged Claude and ChatGPT for rapid feature prototyping and as a secondary layer for code review and documentation.',
-    ],
     links: [
-      { href: 'https://aida-project.onrender.com/', label: 'Live Demo', style: 'primary', disabled: false },
+      { href: 'https://aida-project.onrender.com/', label: 'Live demo', icon: 'play' },
     ],
   },
   {
@@ -68,20 +64,16 @@ const projects: Project[] = [
     badge: 'Frontend',
     accent: 'cyan',
     title: 'pankkonen.dev',
-    teaser:
-      'A portfolio built from scratch — Astro, scroll-triggered reveals, and a design system inspired by modern sites.',
+    teaser: 'This site, designed by me and built with Claude.',
+    visual: 'site',
+    rows: [
+      { label: 'Goal', text: 'A fast personal site that works on every screen and with a keyboard.' },
+      { label: 'Method', text: 'I set the architecture and the design, and Claude implemented them across Cowork, Code and Design. Animations, responsive behaviour and polish still took plenty of hands-on iteration.' },
+      { label: 'Result', text: 'Lighthouse 100 on desktop and 98 on mobile, deployed on Cloudflare Workers.' },
+    ],
     tags: ['Astro', 'Claude', 'Tailwind CSS', 'TypeScript', 'Cloudflare Workers'],
-    stats: [
-      { value: 'Cloudflare', label: 'Workers · edge-deployed' },
-      { value: 'Claude Cowork',    label: 'agent pair-build · I directed' },
-      { value: '100 / 98', label: 'Lighthouse · desktop / mobile' },
-    ],
-    paragraphs: [
-      'Built with a clear division of labor: I architected and directed while Claude executed. The project spanned three Claude interfaces — Cowork, Code, and Design — maintaining high-level architectural control throughout. The process still required extensive hands-on iteration — animation debugging, micro-corrections, responsive behavior, and UI polish. Some elements were intentionally shipped as "good enough"; for example, chapter marker progress transitions between sections remain slightly imperfect because further refinement wasn\'t worth the additional complexity.',
-      'Custom personal CV site built from scratch with Astro, scoped CSS, and TypeScript — optimized for both desktop and mobile. The site emphasizes accessibility, responsive behavior, and performance, with semantic HTML, keyboard navigation, reduced-motion handling, and a lightweight Cloudflare Workers deployment.',
-    ],
     links: [
-      { href: 'https://github.com/joonapankkone/pankkonen-dev', label: 'GitHub', style: 'primary', disabled: false },
+      { href: 'https://github.com/joonapankkone/pankkonen-dev', label: 'GitHub', icon: 'github' },
     ],
   },
 ];
@@ -90,134 +82,63 @@ const projects: Project[] = [
 <section class="proj" id="projects" aria-labelledby="proj-heading">
   <div class="container proj-wrap">
 
-    <!-- ── Header ─────────────────────────────────────────────── -->
     <header class="proj-header">
       <p class="section-index mono" data-reveal>03 · Projects</p>
       <h2 class="proj-heading" id="proj-heading" data-reveal data-reveal-delay="1">
-        <span class="proj-phrase">Work that ships.</span><br />
-        <span class="proj-accent">
-          <span class="proj-phrase">Real data,</span>
-          <span class="proj-phrase">honest tests,</span>
-          <span class="proj-phrase">hard tradeoffs.</span>
-        </span>
+        Projects in <span class="proj-accent">machine learning</span> and web,
+        using <span class="proj-accent">AI workflows.</span>
       </h2>
       <p class="proj-lede" data-reveal data-reveal-delay="2">
-        Working artifacts. Real stories. Honest about what was traded off.
+        My thesis on forecasting the S&P 500, a used car price model with a live
+        demo, and this site.
       </p>
     </header>
 
-    <!-- ── Card grid ──────────────────────────────────────────── -->
-    <!-- Each card is followed by a mobile-only panel slot. On desktop  -->
-    <!-- the slots are display:none and the single #proj-panel below    -->
-    <!-- the grid carries all expanded content (drawer pattern).        -->
-    <div class="proj-grid">
+    <div class="proj-view" style={`--count:${projects.length}`} data-reveal data-reveal-delay="3">
       {projects.map((p, i) => (
-        <Fragment>
-          <article
-            class="proj-card"
-            data-id={p.id}
-            data-active="false"
-            data-reveal
-            data-reveal-delay={String(i + 1)}
-            role="button"
-            tabindex="0"
-            aria-expanded="false"
-            aria-controls="proj-panel"
-          >
-            <span class="proj-expand-icon" aria-hidden="true"></span>
-            <span class={`proj-badge mono proj-badge--${p.accent}`}>{p.badge}</span>
-            <h3 class="proj-card-title">{p.title}</h3>
-            <p class="proj-card-teaser">{p.teaser}</p>
-            <ul class="proj-card-tags" role="list">
-              {/* 3 tags + counter, or 2 tags + counter when the row is narrow. */}
-              {p.tags.slice(0, 3).map((tag, t) => (
-                <li class:list={['proj-tag', 'mono', { 'proj-tag--wide': t === 2 }]}>{tag}</li>
-              ))}
-              {p.tags.length > 3 && (
-                <li class="proj-tag proj-tag--more proj-tag--wide mono" aria-label={`${p.tags.length - 3} more`}>
-                  +{p.tags.length - 3}
-                </li>
-              )}
-              {p.tags.length > 2 && (
-                <li class="proj-tag proj-tag--more proj-tag--narrow mono" aria-label={`${p.tags.length - 2} more`}>
-                  +{p.tags.length - 2}
-                </li>
-              )}
-            </ul>
-          </article>
-          <div
-            class="proj-panel-mobile"
-            data-panel-for={p.id}
-            aria-hidden="true"
-          ></div>
-        </Fragment>
-      ))}
-    </div>
+        <div class:list={['proj-item', `proj-item--${p.accent}`, { 'is-open': i === 0 }]} style={`--row:${i + 1}`}>
+          <h3 class="proj-tab-heading">
+            <button type="button" class="proj-tab" id={`tab-${p.id}`} aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`panel-${p.id}`}>
+              <span class="proj-badge mono">{p.badge}</span>
+              <span class="proj-title">{p.title}</span>
+              <span class="proj-teaser">{p.teaser}</span>
+              <span class="proj-chevron" aria-hidden="true"></span>
+            </button>
+          </h3>
 
-    <!-- ── Pre-rendered panel content (inert until JS clones) ── -->
-    {projects.map((p) => (
-      <template id={`tpl-${p.id}`}>
-        <div class="proj-panel-inner">
-
-          <div class="proj-panel-left">
-            <h3 class="proj-panel-title panel-reveal">{p.title}</h3>
-            {p.paragraphs.map((para) => (
-              <p class="proj-panel-para panel-reveal">{para}</p>
-            ))}
-            <div class="proj-panel-links panel-reveal">
-              {p.links.map((link) =>
-                link.disabled ? (
-                  <span
-                    class={`btn btn-${link.style} btn-disabled`}
-                    aria-disabled="true"
-                    title="Not public yet"
-                  >
-                    {link.label}
-                  </span>
-                ) : (
-                  <a
-                    href={link.href}
-                    class={`btn btn-${link.style}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {link.label}
-                  </a>
-                )
-              )}
-            </div>
-          </div>
-
-          <div class="proj-panel-right">
-            <div class="proj-stats panel-reveal">
-              {p.stats.map((stat) => (
-                <div class="proj-stat">
-                  <span class="proj-stat-value" data-value={stat.value}>{stat.value}</span>
-                  <span class="proj-stat-label mono">{stat.label}</span>
+          <div class="proj-panel" id={`panel-${p.id}`} role="region" aria-labelledby={`tab-${p.id}`}>
+            <ProjectVisual kind={p.visual} />
+            <dl class="proj-rows">
+              {p.rows.map((r) => (
+                <div>
+                  <dt>{r.label}</dt>
+                  <dd>{r.text}</dd>
                 </div>
               ))}
+            </dl>
+            <div class="proj-foot">
+              {p.links.map((link) =>
+                link.disabled ? (
+                  <span class="btn btn-ghost btn-disabled"><Icon name={link.icon} />{link.label}</span>
+                ) : (
+                  <a href={link.href} class="btn btn-primary" target="_blank" rel="noopener noreferrer"><Icon name={link.icon} />{link.label}</a>
+                )
+              )}
+              <ul class="proj-tags" role="list" aria-label="Tools and methods">
+                {p.tags.map((tag) => <li class="mono">{tag}</li>)}
+              </ul>
             </div>
-            <ul class="proj-panel-tags panel-reveal" role="list">
-              {p.tags.map((tag) => (
-                <li class="proj-tag mono">{tag}</li>
-              ))}
-            </ul>
           </div>
-
         </div>
-      </template>
-    ))}
-
-    <!-- ── Panel container (height animated by JS) ────────────── -->
-    <div class="proj-panel" id="proj-panel" aria-hidden="true" aria-live="polite"></div>
+      ))}
+    </div>
 
   </div>
 </section>
 
 <style>
-  /* ─── Layout ──────────────────────────────────────────────── */
   .proj {
-    padding-block: var(--space-13) var(--space-13);
+    padding-block: var(--space-13);
     position: relative;
   }
 
@@ -233,7 +154,6 @@ const projects: Project[] = [
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--space-8);
     align-items: end;
-    margin-bottom: var(--space-5);
   }
 
   .proj-header .section-index {
@@ -242,10 +162,10 @@ const projects: Project[] = [
   }
 
   .proj-heading {
-    grid-column: 1 / 2;
     font-size: var(--text-display-l);
     color: var(--text);
     line-height: 1.02;
+    text-wrap: balance;
   }
 
   .proj-accent {
@@ -254,18 +174,7 @@ const projects: Project[] = [
     font-weight: 300;
   }
 
-  /* Phrase spans keep "Real data," / "honest tests," / "hard tradeoffs."
-     atomic. Browser may break BETWEEN phrases at the spaces, never
-     inside one. Result: 1 line wide → 2 lines mid → 3 lines narrow,
-     always at a comma boundary, never mid-phrase. inline-block makes
-     each phrase a single break-resistant box.                          */
-  .proj-phrase {
-    display: inline-block;
-    white-space: nowrap;
-  }
-
   .proj-lede {
-    grid-column: 2 / 3;
     color: var(--text-muted);
     font-size: var(--text-body-l);
     line-height: 1.55;
@@ -274,705 +183,259 @@ const projects: Project[] = [
     padding-bottom: 6px;
   }
 
-  /* ─── Card grid ───────────────────────────────────────────── */
-  .proj-grid {
+  /* ─── List + view ─────────────────────────────────────────── */
+  .proj-view {
+    --list-bg: #0E172B;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-3);
-  }
-
-  .proj-card {
-    position: relative;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    grid-template-rows: repeat(var(--count), minmax(0, 1fr));
     background: var(--surface);
     border: 1px solid var(--rule);
     border-radius: 16px;
-    padding: var(--space-5);
+    overflow: hidden;
+  }
+
+  .proj-item          { display: contents; }
+  .proj-item--amber   { --accent: var(--amber); }
+  .proj-item--blue    { --accent: var(--primary-soft); }
+  .proj-item--cyan    { --accent: var(--cyan); }
+
+  .proj-tab-heading {
+    grid-column: 1;
+    grid-row: var(--row);
+    display: flex;
+    font: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
+    border-right: 1px solid var(--rule);
+  }
+
+  .proj-item + .proj-item .proj-tab-heading {
+    border-top: 1px solid var(--rule);
+  }
+
+  .proj-tab {
+    position: relative;
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 26px 68px 26px 32px;
+    background: var(--list-bg);
+    border: 0;
+    color: inherit;
+    font: inherit;
+    text-align: left;
     cursor: pointer;
-    user-select: none;
-    /* translate: hover lift | opacity+transform: data-reveal */
-    transition:
-      background 240ms ease,
-      border-color 240ms ease,
-      translate 220ms cubic-bezier(0.16, 1, 0.3, 1),
-      opacity 750ms cubic-bezier(0.16, 1, 0.3, 1),
-      transform 750ms cubic-bezier(0.16, 1, 0.3, 1);
-    overflow: visible;
+    transition: background 220ms ease;
   }
 
-  .proj-card:hover {
-    background: var(--surface-raised);
-    border-color: rgba(96, 165, 250, 0.35);
-    translate: 0 -2px;
-  }
+  .proj-tab:hover { background: #121D35; }
 
-  .proj-card[data-active='true'] {
-    border-color: rgba(245, 158, 11, 0.45);
-    background: var(--surface-raised);
-    translate: 0 0;
-  }
-
-  /* Amber bottom tab connecting active card to the panel */
-  .proj-card[data-active='true']::after {
-    content: '';
-    position: absolute;
-    bottom: -1px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 40px;
-    height: 2px;
-    background: var(--amber);
-    border-radius: 2px 2px 0 0;
-    box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+  .proj-tab:focus-visible {
+    outline-offset: -4px;
+    border-radius: 14px;
   }
 
   .proj-badge {
-    display: inline-flex;
-    align-items: center;
-    align-self: flex-start;
-    padding: 3px 10px;
-    border: 1px solid var(--rule);
+    padding: 4px 10px;
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.02);
-    color: var(--text-muted);
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    color: var(--accent);
     font-size: 11px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    letter-spacing: 0.06em;
     white-space: nowrap;
-    transition:
-      border-color 240ms ease,
-      background 240ms ease,
-      color 240ms ease;
   }
 
-  /* Per-category accents — three distinct hue families so the card row
-     reads as a small colour rhythm (warm amber → primary blue → cyan)
-     rather than two blues that blur into each other.                    */
-  .proj-badge--amber {
-    border-color: rgba(245, 158, 11, 0.30);
-    background:   rgba(245, 158, 11, 0.06);
-    color:        var(--amber);
-  }
-  .proj-badge--blue {
-    border-color: rgba(59, 130, 246, 0.38);
-    background:   rgba(59, 130, 246, 0.07);
-    color:        var(--primary);
-  }
-  .proj-badge--cyan {
-    border-color: rgba(34, 211, 238, 0.40);
-    background:   rgba(34, 211, 238, 0.07);
-    color:        var(--cyan);
-  }
-
-  .proj-card-title {
+  .proj-title {
     font-family: var(--font-display);
-    font-size: clamp(20px, 2vw, 26px);
-    font-weight: 400;
-    color: var(--text);
+    font-size: clamp(22px, 1.9vw, 26px);
     letter-spacing: -0.02em;
-    line-height: 1.1;
+    line-height: 1.15;
+    color: var(--text);
     transition: color 200ms ease;
   }
 
-  .proj-card:hover .proj-card-title,
-  .proj-card[data-active='true'] .proj-card-title {
+  .proj-teaser { color: var(--text-muted); }
+
+  /* Points at the view on desktop, down/up in the accordion. */
+  .proj-chevron {
+    position: absolute;
+    right: 32px;
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    margin-top: -5px;
+    border: solid var(--text-muted);
+    border-width: 1.5px 1.5px 0 0;
+    transform: rotate(45deg);
+    transition:
+      translate    300ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform    300ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 200ms ease;
+  }
+
+  .proj-tab:hover .proj-chevron {
+    translate: 5px 0;
+    border-color: var(--text);
+  }
+
+  /* Open project */
+  .is-open .proj-tab         { background: var(--surface); }
+  .is-open .proj-title       { color: var(--primary-soft); }
+  .is-open .proj-chevron     { border-color: var(--amber); translate: 5px 0; }
+  .is-open .proj-tab::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: var(--amber);
+  }
+
+  /* ─── View ────────────────────────────────────────────────── */
+  /* All panels share one cell, so the height stays put on switch. */
+  .proj-panel {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-5);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  .is-open .proj-panel {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity   450ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 450ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .proj-rows {
+    display: grid;
+    gap: 16px;
+    margin-block: 28px;
+  }
+
+  .proj-rows > div {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .proj-rows dt {
     color: var(--primary-soft);
+    font-weight: 500;
   }
 
-  .proj-card-teaser {
-    color: var(--text-muted);
-    font-size: var(--text-body-m);
-    line-height: 1.55;
-    flex-grow: 1;
+  .proj-rows dd { max-width: 60ch; }
+
+  .proj-foot {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
   }
 
-  .proj-card-tags {
+  .proj-tags {
     list-style: none;
     display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
+    flex-wrap: wrap;
     gap: 6px;
-    height: 36px;
-    padding-top: var(--space-1);
-    border-top: 1px solid var(--rule);
-    margin-top: auto;
-    overflow: hidden;
-    container-type: inline-size;
   }
 
-  .proj-tag {
+  .proj-tags li {
     padding: 2px 8px;
-    border: 1px solid var(--rule);
+    border: 1px solid #2A3860;
     border-radius: 4px;
     font-size: 11px;
     color: var(--text-muted);
     letter-spacing: 0.04em;
     white-space: nowrap;
-    flex-shrink: 0;
   }
 
-  .proj-tag--more {
-    color: var(--text);
-    border-color: rgba(96, 165, 250, 0.25);
-    background: rgba(59, 130, 246, 0.04);
-  }
-
-  /* Row width, not viewport width: cards are narrowest just above the
-     900px breakpoint, where three tags no longer leave room for +N. */
-  .proj-tag--narrow { display: none; }
-
-  @container (max-width: 280px) {
-    .proj-tag--wide   { display: none; }
-    .proj-tag--narrow { display: block; }
-    .proj-card-tags .proj-tag { padding-inline: 6px; }
-  }
-
-  /* ─── Panel container ─────────────────────────────────────── */
-  /* height: 0 → px animated by JS; NOT a data-reveal element   */
-  .proj-panel {
-    height: 0;
-    overflow: hidden;
-    transition: height 500ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  /* Mobile-only inline panel slots (one per card). Hidden on    */
-  /* desktop; CSS toggle in the @media block below.              */
-  .proj-panel-mobile {
-    display: none;
-    height: 0;
-    overflow: hidden;
-    transition: height 500ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .proj-panel-inner {
-    display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    gap: var(--space-8);
-    padding: var(--space-5);
-    border: 1px solid rgba(245, 158, 11, 0.2);
-    border-radius: 16px;
-    margin-top: var(--space-3);
-    background: var(--surface);
-  }
-
-  /* ─── Panel left ──────────────────────────────────────────── */
-  .proj-panel-left {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-
-  .proj-panel-title {
-    font-family: var(--font-display);
-    font-size: clamp(26px, 2.8vw, 38px);
-    font-weight: 400;
-    color: var(--text);
-    letter-spacing: -0.02em;
-    line-height: 1.05;
-  }
-
-  .proj-panel-para {
-    color: var(--text-muted);
-    font-size: var(--text-body-m);
-    line-height: 1.65;
-    max-width: 62ch;
-  }
-
-  .proj-panel-links {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-top: var(--space-1);
-  }
-
-  /* ─── Panel right ─────────────────────────────────────────── */
-  .proj-panel-right {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
-    padding-left: var(--space-5);
-    border-left: 1px solid var(--rule);
-  }
-
-  .proj-stats {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-
-  .proj-stat {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .proj-stat-value {
-    font-family: var(--font-display);
-    font-size: clamp(30px, 3.2vw, 44px);
-    font-weight: 300;
-    color: var(--primary-soft);
-    line-height: 1;
-    letter-spacing: -0.03em;
-    font-style: italic;
-    /* Tabular figures keep the column from jumping while the           */
-    /* count-up animation is rewriting the digit text on each frame.   */
-    font-variant-numeric: tabular-nums;
-  }
-
-  .proj-stat-label {
-    color: var(--text-muted);
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    line-height: 1.4;
-  }
-
-  .proj-panel-tags {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  /* ─── Panel content reveal (JS-driven, not IO) ────────────── */
-  .panel-reveal {
-    opacity: 0;
-    transform: translateY(12px);
-    transition:
-      opacity 400ms cubic-bezier(0.16, 1, 0.3, 1),
-      transform 400ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .panel-reveal.is-shown {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-
-  /* ─── Expand icon (+/×) ───────────────────────────────────── */
-  .proj-expand-icon {
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    border: 1px solid rgba(96, 165, 250, 0.18);
-    background: rgba(59, 130, 246, 0.04);
-    flex-shrink: 0;
-    transition:
-      border-color 240ms ease,
-      background   240ms ease,
-      transform    340ms cubic-bezier(0.34, 1.56, 0.64, 1);
-    pointer-events: none;
-  }
-
-  /* Horizontal bar of the + */
-  .proj-expand-icon::before,
-  .proj-expand-icon::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    border-radius: 1px;
-    background: var(--text-muted);
-    transition: background 240ms ease, transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .proj-expand-icon::before {
-    width: 9px;
-    height: 1.5px;
-    transform: translate(-50%, -50%);
-  }
-
-  .proj-expand-icon::after {
-    width: 1.5px;
-    height: 9px;
-    transform: translate(-50%, -50%);
-  }
-
-  /* Hover — blue tint */
-  .proj-card:hover .proj-expand-icon {
-    border-color: rgba(96, 165, 250, 0.45);
-    background: rgba(59, 130, 246, 0.1);
-  }
-  .proj-card:hover .proj-expand-icon::before,
-  .proj-card:hover .proj-expand-icon::after {
-    background: var(--primary-soft);
-  }
-
-  /* Active — rotate 45° → + becomes ×, amber colour */
-  .proj-card[data-active='true'] .proj-expand-icon {
-    border-color: rgba(245, 158, 11, 0.5);
-    background: rgba(245, 158, 11, 0.08);
-    transform: rotate(45deg);
-  }
-  .proj-card[data-active='true'] .proj-expand-icon::before,
-  .proj-card[data-active='true'] .proj-expand-icon::after {
-    background: var(--amber);
-  }
-
-  /* ─── Mobile ──────────────────────────────────────────────── */
+  /* ─── Accordion ───────────────────────────────────────────── */
   @media (max-width: 900px) {
-    /* minmax(0, 1fr) — not plain 1fr — so the track minimum is 0,        */
-    /* not "auto" (= min-content of items). Without this, the nowrap tag  */
-    /* pills can push the grid track wider than the container on narrow   */
-    /* phones (≤~370px), causing cards to overflow and get body-clipped.  */
-    .proj-grid { grid-template-columns: minmax(0, 1fr); }
+    .proj-view { display: block; }
+
+    .proj-tab-heading { border-right: 0; }
+    .proj-tab         { padding: 22px 56px 22px 24px; }
+
+    .proj-chevron                 { right: 26px; transform: rotate(135deg); }
+    .proj-tab:hover .proj-chevron { translate: none; }
+    .is-open .proj-chevron        { translate: 0 4px; transform: rotate(-45deg); }
+    .is-open .proj-tab:hover .proj-chevron { translate: 0 4px; }
+
+    .proj-panel          { display: none; padding: 8px 24px 32px; }
+    .is-open .proj-panel { display: flex; animation: proj-open 450ms cubic-bezier(0.16, 1, 0.3, 1); }
+  }
+
+  @keyframes proj-open {
+    from { opacity: 0; transform: translateY(-8px); }
   }
 
   @media (max-width: 768px) {
-    .proj {
-      padding-block: var(--space-8);
-    }
+    .proj { padding-block: var(--space-8); }
+
+    .proj-wrap { gap: var(--space-5); }
 
     .proj-header {
-      grid-template-columns: 1fr;
-      gap: var(--space-3);
-      align-items: start;
-    }
-
-    .proj-heading { grid-column: 1 / -1; font-size: 40px; }
-    .proj-lede    { grid-column: 1 / -1; justify-self: start; }
-
-    /* Contain any horizontal overflow from card children (e.g. tags)     */
-    /* that might paint outside a narrow grid track. clip keeps it visual- */
-    /* only (no scroll container created), so the height animation on     */
-    /* .proj-panel-mobile slots is unaffected.                            */
-    .proj-grid { overflow: clip; }
-
-    /* Swap drawer for inline-after-card panels */
-    #proj-panel        { display: none; }
-    .proj-panel-mobile { display: block; }
-
-    .proj-panel-inner {
-      grid-template-columns: 1fr;
-      gap: var(--space-5);
-    }
-
-    .proj-panel-right {
-      padding-left: 0;
-      border-left: none;
-      border-top: 1px solid var(--rule);
-      padding-top: var(--space-5);
-    }
-
-    .proj-stats {
-      flex-direction: row;
-      flex-wrap: wrap;
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--space-3);
     }
 
-    .proj-stat { min-width: 90px; }
+    .proj-heading { font-size: 40px; }
+    .proj-lede    { justify-self: start; }
+  }
+
+  @media (max-width: 480px) {
+    .proj-rows > div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+    }
   }
 </style>
 
 <script>
-  // ─────────────────────────────────────────────────────────────
-  //  Project card → panel interaction.
-  //
-  //  Desktop (>768px): single shared #proj-panel below the grid
-  //    acts as a drawer. Clicking another card crossfades content.
-  //
-  //  Mobile (≤768px): each card has its own .proj-panel-mobile
-  //    slot rendered immediately after it. Clicking a card opens
-  //    that slot directly below — no scroll-jump, finger-and-eye
-  //    stay anchored to the same spot. Swap = sequential close +
-  //    open (different DOM nodes, no crossfade possible).
-  // ─────────────────────────────────────────────────────────────
+  const items  = [...document.querySelectorAll<HTMLElement>('.proj-item')];
+  const narrow = window.matchMedia('(max-width: 900px)');
 
-  const cards         = document.querySelectorAll<HTMLElement>('.proj-card');
-  const desktopPanel  = document.getElementById('proj-panel') as HTMLElement;
-  const mobileMQ      = window.matchMedia('(max-width: 768px)');
-
-  let activeId: string | null = null;
-
-  const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
-  const raf   = () => new Promise<void>((r) => requestAnimationFrame(r));
-
-  /** Pick the right panel element for a given card id, by viewport. */
-  function getPanelFor(id: string): HTMLElement {
-    if (mobileMQ.matches) {
-      return document.querySelector<HTMLElement>(
-        `.proj-panel-mobile[data-panel-for="${id}"]`
-      )!;
-    }
-    return desktopPanel;
-  }
-
-  /** Clone a project's <template> content into the right panel. */
-  function injectContent(id: string) {
-    const panel = getPanelFor(id);
-    const tpl   = document.getElementById(`tpl-${id}`) as HTMLTemplateElement;
-    panel.innerHTML = '';
-    panel.appendChild(tpl.content.cloneNode(true));
-  }
-
-  /** Stagger .panel-reveal children into view, then count-up stat values. */
-  function staggerReveal(id: string) {
-    const panel = getPanelFor(id);
-    const items = panel.querySelectorAll<HTMLElement>('.panel-reveal');
-    items.forEach((el, i) => {
-      setTimeout(() => el.classList.add('is-shown'), 80 + i * 80);
+  const open = (target: HTMLElement | null) => {
+    items.forEach((item) => {
+      const on = item === target;
+      item.classList.toggle('is-open', on);
+      item.querySelector('.proj-tab')?.setAttribute('aria-expanded', String(on));
     });
+  };
 
-    // Count-up on numeric stat values. Anchored to the .proj-stats
-    // container's stagger position (its index inside the panel-reveal
-    // list determines when it fades in — depends on paragraph count
-    // per project). Count-up kicks off ~80ms after that fade-in begins
-    // so the animation runs alongside the opacity transition, not
-    // hidden underneath it.
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
-    const statsContainer = panel.querySelector<HTMLElement>('.proj-stats');
-    const itemArr        = Array.from(items);
-    const containerIdx   = statsContainer ? itemArr.indexOf(statsContainer) : -1;
-    const baseDelay      = (containerIdx >= 0 ? 80 + containerIdx * 80 : 480) + 80;
+  items.forEach((item) => {
+    const tab = item.querySelector<HTMLButtonElement>('.proj-tab');
+    tab?.addEventListener('click', () => {
+      const wasOpen = item.classList.contains('is-open');
 
-    const stats = panel.querySelectorAll<HTMLElement>('.proj-stat-value');
-    stats.forEach((el, i) => {
-      const final = el.dataset.value ?? el.textContent ?? '';
-      // Strip thousand-separator commas (e.g. "2,600,000") before the
-      // numeric check; re-applied per frame inside animateCountUp.
-      const stripped = final.replace(/,/g, '');
-
-      // Handle "N / N" pair format (e.g. "100 / 98") — animate both
-      // numbers simultaneously, keeping the " / " separator intact.
-      const pairMatch = final.match(/^(\d+)\s*\/\s*(\d+)$/);
-      if (pairMatch) {
-        el.textContent = '0 / 0';
-        setTimeout(
-          () => animateCountUpPair(el, parseInt(pairMatch[1]), parseInt(pairMatch[2]), final),
-          baseDelay + i * 100
-        );
+      if (!narrow.matches) {
+        if (!wasOpen) open(item);   // the view on desktop is never empty
         return;
       }
 
-      // Skip non-numeric stat values (e.g. "Cloudflare", "Claude Cowork").
-      const match = stripped.match(/^(\d+(?:\.\d+)?)([KMB]?)$/);
-      if (!match) return;
-      // Hold at zero until the count-up actually starts so the user
-      // doesn't see the final value flash before the animation begins.
-      el.textContent = '0' + (match[1].includes('.') ? '.0' : '') + match[2];
-      setTimeout(() => animateCountUp(el, final), baseDelay + i * 100);
+      // Closing a project above moves the tapped row up the page. Scroll by
+      // the same amount so the row stays under the reader's finger.
+      const before = tab.getBoundingClientRect().top;
+      open(wasOpen ? null : item);
+      window.scrollBy({ top: tab.getBoundingClientRect().top - before, behavior: 'instant' });
     });
-  }
-
-  /**
-   * Animate a numeric stat from 0 to its target value over `duration`ms.
-   * Preserves trailing K / M / B suffix, decimal precision, and any
-   * thousand-separator commas the source string used (e.g. "2,600,000"
-   * counts up as 0 → 1,083,420 → ... → 2,600,000). Non-numeric strings
-   * fall back to plain text replacement.
-   */
-  function animateCountUp(el: HTMLElement, finalText: string, duration = 800) {
-    const stripped = finalText.replace(/,/g, '');
-    const match = stripped.match(/^(\d+(?:\.\d+)?)([KMB]?)$/);
-    if (!match) {
-      el.textContent = finalText;
-      return;
-    }
-    const target    = parseFloat(match[1]);
-    const suffix    = match[2];
-    const decimals  = match[1].includes('.') ? match[1].split('.')[1].length : 0;
-    const useCommas = finalText.includes(',');
-    const start     = performance.now();
-    const easeOut   = (t: number) => 1 - Math.pow(1 - t, 3);
-
-    /** Format a number to match the original string's shape. */
-    const fmt = (n: number) => {
-      const s = n.toFixed(decimals);
-      if (!useCommas) return s + suffix;
-      const [intPart, decPart] = s.split('.');
-      const grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-      return (decPart ? `${grouped}.${decPart}` : grouped) + suffix;
-    };
-
-    const step = (now: number) => {
-      const t     = Math.min((now - start) / duration, 1);
-      const eased = easeOut(t);
-      el.textContent = fmt(target * eased);
-      if (t < 1) requestAnimationFrame(step);
-      else el.textContent = finalText; // pin to original string for fidelity
-    };
-    requestAnimationFrame(step);
-  }
-
-  /**
-   * Animate a "N / N" pair from "0 / 0" to its target, keeping the
-   * " / " separator in place throughout. Both numbers count up in sync.
-   */
-  function animateCountUpPair(el: HTMLElement, target1: number, target2: number, finalText: string, duration = 800) {
-    const start   = performance.now();
-    const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
-    const step = (now: number) => {
-      const t      = Math.min((now - start) / duration, 1);
-      const eased  = easeOut(t);
-      const n1     = Math.round(target1 * eased);
-      const n2     = Math.round(target2 * eased);
-      el.textContent = `${n1} / ${n2}`;
-      if (t < 1) requestAnimationFrame(step);
-      else el.textContent = finalText; // pin to exact original string
-    };
-    requestAnimationFrame(step);
-  }
-
-  /** Set data-active and aria-expanded on all cards. */
-  function setActive(id: string | null) {
-    cards.forEach((c) => {
-      const isActive = c.dataset.id === id;
-      c.dataset.active = String(isActive);
-      c.setAttribute('aria-expanded', String(isActive));
-    });
-  }
-
-  async function openPanel(id: string) {
-    const panel = getPanelFor(id);
-    injectContent(id);
-    panel.setAttribute('aria-hidden', 'false');
-
-    // Measure after content is in DOM
-    await raf();
-    const targetH = panel.scrollHeight;
-    panel.style.height = targetH + 'px';
-
-    panel.addEventListener(
-      'transitionend',
-      (e) => {
-        if ((e as TransitionEvent).propertyName !== 'height') return;
-        panel.style.height = 'auto';
-        // Mobile only: anchor active card's title at top of viewport
-        // so the user sees both the card header and the start of
-        // the panel content (otherwise the tap target leaves their
-        // eye-line as content pushes down).
-        if (mobileMQ.matches) {
-          const card = document.querySelector<HTMLElement>(
-            `.proj-card[data-id="${id}"]`
-          );
-          card?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      },
-      { once: true }
-    );
-
-    activeId = id;
-    setActive(id);
-    staggerReveal(id);
-  }
-
-  function closePanel(id?: string | null) {
-    const target = id ?? activeId;
-    if (!target) return;
-    const panel = getPanelFor(target);
-
-    // height: auto → px so CSS can transition px → 0
-    panel.style.height = panel.scrollHeight + 'px';
-    requestAnimationFrame(() => { panel.style.height = '0'; });
-
-    panel.addEventListener(
-      'transitionend',
-      (e) => {
-        if ((e as TransitionEvent).propertyName === 'height') {
-          panel.innerHTML = '';
-          panel.setAttribute('aria-hidden', 'true');
-        }
-      },
-      { once: true }
-    );
-
-    if (target === activeId) {
-      activeId = null;
-      setActive(null);
-    }
-  }
-
-  async function swapPanel(newId: string) {
-    // Mobile path: each card owns its panel — sequential close + open.
-    // The two height animations run concurrently on different DOM nodes,
-    // which feels responsive without needing a crossfade.
-    if (mobileMQ.matches) {
-      const prevId = activeId;
-      if (prevId) closePanel(prevId);
-      await sleep(180);          // small overlap before new panel opens
-      await openPanel(newId);
-      return;
-    }
-
-    // Desktop path: shared panel — crossfade content + height adjust.
-    const panel = desktopPanel;
-
-    const oldInner = panel.querySelector<HTMLElement>('.proj-panel-inner');
-    if (oldInner) {
-      oldInner.style.transition = 'opacity 150ms ease';
-      oldInner.style.opacity = '0';
-      await sleep(150);
-    }
-
-    injectContent(newId);
-    const newInner = panel.querySelector<HTMLElement>('.proj-panel-inner')!;
-    newInner.style.opacity = '0';
-
-    await raf();
-    const newH     = panel.scrollHeight;
-    const currentH = panel.offsetHeight;
-    panel.style.height = currentH + 'px';
-    requestAnimationFrame(() => { panel.style.height = newH + 'px'; });
-
-    panel.addEventListener(
-      'transitionend',
-      (e) => { if ((e as TransitionEvent).propertyName === 'height') panel.style.height = 'auto'; },
-      { once: true }
-    );
-
-    requestAnimationFrame(() => {
-      newInner.style.transition = 'opacity 300ms ease';
-      newInner.style.opacity = '1';
-    });
-
-    activeId = newId;
-    setActive(newId);
-    staggerReveal(newId);
-  }
-
-  // ── Viewport-change handling ───────────────────────────────────
-  // If the user resizes/rotates with a card open, the previously-
-  // visible panel becomes display:none. Re-render content into the
-  // newly-visible panel so the open state survives the transition.
-  mobileMQ.addEventListener('change', () => {
-    if (!activeId) return;
-    const id = activeId;
-
-    // Reset every panel slot — contents move to the right one on re-open
-    desktopPanel.style.height = '';
-    desktopPanel.innerHTML = '';
-    desktopPanel.setAttribute('aria-hidden', 'true');
-    document.querySelectorAll<HTMLElement>('.proj-panel-mobile').forEach((p) => {
-      p.style.height = '';
-      p.innerHTML = '';
-      p.setAttribute('aria-hidden', 'true');
-    });
-
-    activeId = null;
-    setActive(null);
-    openPanel(id);
   });
 
-  // ── Wire up cards ──────────────────────────────────────────────
-  cards.forEach((card) => {
-    card.addEventListener('click', () => {
-      const id = card.dataset.id!;
-      if (activeId === id)    closePanel();
-      else if (activeId)      swapPanel(id);
-      else                    openPanel(id);
-    });
-
-    // Keyboard: Enter / Space
-    card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        card.click();
-      }
-    });
+  // Everything may be closed in the accordion, so reopen one when widening.
+  narrow.addEventListener('change', () => {
+    if (!narrow.matches && !items.some((i) => i.classList.contains('is-open'))) open(items[0]);
   });
 </script>

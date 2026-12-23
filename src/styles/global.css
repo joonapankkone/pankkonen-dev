@@ -157,7 +157,6 @@ code, pre, .mono {
 }
 
 /* Cards already have rounded corners — match the radius. */
-.proj-card:focus-visible,
 .cat:focus-visible {
   outline-offset: 2px;
   border-radius: 16px;
@@ -375,6 +374,7 @@ code, pre, .mono {
 .btn {
   display: inline-flex;
   align-items: center;
+  gap: 10px;
   padding: 11px 22px;
   border-radius: 6px;
   font-family: var(--font-body);
@@ -394,14 +394,14 @@ code, pre, .mono {
 .btn:hover { transform: translateY(-1px); }
 
 .btn-primary {
-  background: var(--primary);
+  background: #2563EB;   /* --primary is too light for white text (3.7:1), this is 5.2:1 */
   color: #fff;
   border-color: transparent;
   box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.08) inset,
               0 6px 16px -8px rgba(59, 130, 246, 0.45);
 }
 .btn-primary:hover {
-  background: var(--primary-soft);
+  background: #1D4ED8;
   box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.12) inset,
               0 10px 22px -8px rgba(59, 130, 246, 0.6);
 }

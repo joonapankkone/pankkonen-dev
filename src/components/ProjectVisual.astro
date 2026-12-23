@@ -1,0 +1,130 @@
+---
+// One small figure per project, drawn as inline SVG.
+//   thesis  walk-forward testing: the training window grows, the test block follows
+//   car     mean absolute error by price segment (used-car-prediction README, Results)
+//   site    Lighthouse performance on the live site
+
+interface Props {
+  kind: 'thesis' | 'car' | 'site';
+}
+
+const { kind } = Astro.props;
+
+const folds = [0, 1, 2, 3, 4];
+const segments = [
+  { label: '0–10k', mae: 1186 },
+  { label: '10–20k', mae: 1343 },
+  { label: '20–30k', mae: 1699 },
+  { label: '30–50k', mae: 2502 },
+  { label: '50–75k', mae: 4833 },
+  { label: '75k+', mae: 5935 },
+];
+const maxMae = Math.max(...segments.map((s) => s.mae));
+const scores = [
+  { label: 'Desktop', value: 100, x: 90 },
+  { label: 'Mobile', value: 98, x: 230 },
+];
+const ring = 2 * Math.PI * 46;
+---
+
+{kind === 'thesis' && (
+  <svg class="pv" viewBox="0 0 320 166" role="img" aria-label="Walk-forward testing: the training window grows, and each model is tested on the period right after it">
+    {folds.map((i) => (
+      <g>
+        <rect class="pv-base pv-grow-x" x="0" y={14 + i * 24} width={110 + i * 34} height="12" rx="2" style={`--i:${i}`} />
+        <rect class="pv-mark pv-fade" x={114 + i * 34} y={14 + i * 24} width="30" height="12" rx="2" style={`--i:${i}`} />
+      </g>
+    ))}
+    <text x="0" y="158">Train on the past</text>
+    <text class="pv-key" x="320" y="158" text-anchor="end">Test on what follows</text>
+  </svg>
+)}
+
+{kind === 'car' && (
+  <svg class="pv" viewBox="0 0 320 166" role="img" aria-label="Mean absolute error by price segment: from 1,186 dollars for the cheapest cars to 5,935 for cars above 75,000">
+    {segments.map((s, i) => {
+      const h = (s.mae / maxMae) * 100;
+      return (
+        <g>
+          <rect class:list={['pv-grow-y', i < 4 ? 'pv-base' : 'pv-mark']} x={i * 54} y={124 - h} width="42" height={h} rx="2" style={`--i:${i}`} />
+          <text class="pv-value" x={i * 54 + 21} y={117 - h} text-anchor="middle">{(s.mae / 1000).toFixed(1)}k</text>
+          <text x={i * 54 + 21} y="139" text-anchor="middle">{s.label}</text>
+        </g>
+      );
+    })}
+    <text x="0" y="160">Mean error in USD, by car price</text>
+  </svg>
+)}
+
+{kind === 'site' && (
+  <svg class="pv" viewBox="0 0 320 166" role="img" aria-label="Lighthouse performance: 100 on desktop, 98 on mobile">
+    {scores.map((s, i) => (
+      <g>
+        <circle class="pv-track" cx={s.x} cy="66" r="46" />
+        <circle class="pv-ring" cx={s.x} cy="66" r="46" stroke-dasharray={`${(ring * s.value) / 100} ${ring}`} transform={`rotate(-90 ${s.x} 66)`} style={`--i:${i};--len:${ring}`} />
+        <text class="pv-score" x={s.x} y="77" text-anchor="middle">{s.value}</text>
+        <text x={s.x} y="138" text-anchor="middle">{s.label}</text>
+      </g>
+    ))}
+    <text x="160" y="160" text-anchor="middle">Lighthouse performance</text>
+  </svg>
+)}
+
+<style>
+  .pv {
+    display: block;
+    width: 100%;
+    max-width: 440px;
+    height: auto;
+  }
+
+  .pv text {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    fill: var(--text-muted);
+  }
+
+  .pv .pv-value { fill: var(--text); }
+  .pv .pv-key   { fill: var(--accent); }
+  .pv .pv-score {
+    font-family: var(--font-display);
+    font-size: 34px;
+    font-weight: 300;
+    fill: var(--text);
+  }
+
+  .pv-base { fill: #33456E; }
+  .pv-mark { fill: var(--accent); }
+
+  .pv-track,
+  .pv-ring {
+    fill: none;
+    stroke: #26355A;
+    stroke-width: 5;
+  }
+
+  .pv-ring {
+    stroke: var(--accent);
+    stroke-linecap: round;
+  }
+
+  /* Drawn in each time the project opens (.is-open is set by Projects.astro) */
+  :global(.is-open) .pv-grow-x,
+  :global(.is-open) .pv-grow-y {
+    transform-box: fill-box;
+    animation: 700ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 60ms) backwards;
+  }
+  :global(.is-open) .pv-grow-x { transform-origin: left;   animation-name: pv-x; }
+  :global(.is-open) .pv-grow-y { transform-origin: bottom; animation-name: pv-y; }
+  :global(.is-open) .pv-fade   { animation: pv-fade 400ms ease calc(250ms + var(--i) * 60ms) backwards; }
+  :global(.is-open) .pv-ring   { animation: pv-ring 900ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 120ms) backwards; }
+
+  @keyframes pv-x    { from { transform: scaleX(0); } }
+  @keyframes pv-y    { from { transform: scaleY(0); } }
+  @keyframes pv-fade { from { opacity: 0; } }
+  @keyframes pv-ring { from { stroke-dasharray: 0 var(--len); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pv * { animation: none !important; }
+  }
+</style>

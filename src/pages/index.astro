@@ -4,6 +4,7 @@ import Experience from '../components/Experience.astro';
 import Stack from '../components/Stack.astro';
 import Projects from '../components/Projects.astro';
 import Beyond from '../components/Beyond.astro';
+import Icon from '../components/Icon.astro';
 import Footer from '../components/Footer.astro';
 import ChapterMarker from '../components/ChapterMarker.astro';
 import StackDivider from '../components/StackDivider.astro';
@@ -38,11 +39,11 @@ import BeyondBottomDivider from '../components/BeyondBottomDivider.astro';
 
       <!-- id="contact" keeps old pankkonen.dev/#contact links working -->
       <div class="hero-links" id="contact">
-        <a href="mailto:joonapankkone@gmail.com" class="btn btn-ghost hero-email">joonapankkone@gmail.com</a>
+        <a href="mailto:joonapankkone@gmail.com" class="btn btn-ghost"><Icon name="email" />joonapankkone@gmail.com</a>
         <!-- Paired so they wrap to the next row together -->
         <div class="hero-links-pair">
-          <a href="https://linkedin.com/in/joona-pankkonen-b67463351" class="btn btn-ghost" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-          <a href="https://github.com/joonapankkone" class="btn btn-ghost" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <a href="https://linkedin.com/in/joona-pankkonen-b67463351" class="btn btn-ghost" target="_blank" rel="noopener noreferrer"><Icon name="linkedin" />LinkedIn</a>
+          <a href="https://github.com/joonapankkone" class="btn btn-ghost" target="_blank" rel="noopener noreferrer"><Icon name="github" />GitHub</a>
         </div>
       </div>
 
@@ -219,9 +220,6 @@ import BeyondBottomDivider from '../components/BeyondBottomDivider.astro';
     scroll-margin-top: 80vh;
   }
 
-  .hero-email {
-    color: var(--text);
-  }
 
   /* ─── Right column: photo ───────────────────────────────────── */
   .hero-right {
