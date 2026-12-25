@@ -41,6 +41,13 @@
     padding: 14px 16px 12px;
   }
 
+  /* Adding points means tapping fast. Without this, phones take two quick  */
+  /* taps as a zoom. Pinch zoom still works.                                */
+  .model,
+  .model * {
+    touch-action: manipulation;
+  }
+
   .model-title {
     color: var(--text);
     font-size: 14px;
@@ -53,7 +60,6 @@
     height: 88px;
     margin: 10px 0 8px;
     cursor: crosshair;
-    touch-action: manipulation;
   }
 
   .model-row {
@@ -100,10 +106,15 @@
     font-size: inherit;
     cursor: pointer;
     transition: color 200ms ease;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  button.model-hot:hover {
-    color: #FCD34D;
+  /* Mouse only: on a touch screen the hover would stay on after a tap. The */
+  /* script flashes the same colour on every press instead.                 */
+  @media (hover: hover) {
+    button.model-hot:hover {
+      color: #FCD34D;
+    }
   }
 
   .on-touch {
@@ -407,8 +418,11 @@
       if (e.pointerType === 'mouse') point(toData(e));
     });
     canvas.addEventListener('pointerleave', () => point(null));
-    root.querySelector('button')!.addEventListener('click', () => {
+    const addRandom = root.querySelector('button')!;
+    addRandom.addEventListener('click', () => {
       addPoint(random() * 1.9 - 0.95, (random() - 0.5) * 1.5);
+      // From yellow back to whatever colour the button has now.
+      addRandom.animate([{ color: '#FCD34D', offset: 0 }], { duration: 450, easing: 'ease-in' });
     });
     new ResizeObserver(() => { if (!frame) draw(); }).observe(canvas);
 

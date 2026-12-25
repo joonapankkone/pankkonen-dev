@@ -10,6 +10,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-25
+
+### Fixed
+
+- Hero model: tapping "Add random" quickly no longer zooms the page on phones
+- Hero model: "Add random" flashes and returns to amber after a tap, where it used to stay yellow on phones
+
 ## [1.2.1] - 2026-12-25
 
 ### Fixed
@@ -81,7 +88,8 @@ First public release, live on [pankkonen.dev](https://pankkonen.dev).
 - Full-bleed video section that plays only while it is on screen
 - Automatic deploys from `main` to Cloudflare Workers
 
-[Unreleased]: https://github.com/joonapankkone/pankkonen-dev/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/joonapankkone/pankkonen-dev/compare/v1.2.2...HEAD
+[1.2.2]: https://github.com/joonapankkone/pankkonen-dev/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/joonapankkone/pankkonen-dev/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/joonapankkone/pankkonen-dev/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/joonapankkone/pankkonen-dev/compare/v1.0.0...v1.1.0
