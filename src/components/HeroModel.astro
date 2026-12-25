@@ -160,9 +160,15 @@
     const addedEl = root.querySelector<HTMLElement>('[data-added]')!;
     const lossEl = root.querySelector<HTMLElement>('[data-loss]')!;
 
-    const css = getComputedStyle(document.documentElement);
-    const token = (name: string) => css.getPropertyValue(name).trim();
-    const color = { data: token('--text-muted'), curve: token('--primary-soft'), added: token('--amber'), grid: '#22304F' };
+    // Safari can run this before the stylesheet has arrived. The tokens are
+    // empty then, and a canvas draws in black without a word. So the colours
+    // are read when drawing, until they are there.
+    let color = { data: '', curve: '', added: '', grid: '#22304F' };
+    const readColors = () => {
+      const css = getComputedStyle(document.documentElement);
+      const token = (name: string) => css.getPropertyValue(name).trim();
+      color = { ...color, data: token('--text-muted'), curve: token('--primary-soft'), added: token('--amber') };
+    };
 
     // Seeded, so every visitor starts from the same data and weights.
     let seed = 7;
@@ -259,6 +265,7 @@
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
       if (!w || !h) return;
+      if (!color.curve) readColors();
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);

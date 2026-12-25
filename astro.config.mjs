@@ -7,6 +7,15 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   site: 'https://pankkonen.dev',
   vite: {
-    plugins: [tailwindcss()]
+    plugins: [tailwindcss()],
+    build: {
+      rollupOptions: {
+        output: {
+          // Astro names the stylesheet "index@_@astro.<hash>.css", and
+          // Cloudflare answers an "@" with a redirect. The hash is enough.
+          assetFileNames: '_astro/[hash][extname]'
+        }
+      }
+    }
   }
 });
