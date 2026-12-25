@@ -9,6 +9,7 @@ These are records of a moment. Once a design has shipped, its text stays as it w
 
 | Date | Spec | Plan | Status |
 |------|------|------|--------|
+| 2026-12-25 | [Hero model](specs/2026-12-25-hero-model.md) | none | Shipped in 1.2.0 |
 | 2026-12-24 | [AI and data refresh](specs/2026-12-24-ai-data-refresh.md) | none | Shipped in 1.1.0 |
 | 2026-05-01 | [Beyond the Code video stage](specs/2026-05-01-beyond-fullbleed-and-copy-design.md) | [Plan](plans/2026-05-01-beyond-fullbleed-and-copy.md) | Shipped in 1.0.0. The layout is current, the copy has changed |
 | 2026-04-25 | [AI narrative, Stack and mobile cards](specs/2026-04-25-ai-narrative-stack-mobile-rework.md) | none | Superseded by the 2026-12-24 spec |

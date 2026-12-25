@@ -1,0 +1,325 @@
+---
+// "Data. Code. AI. + 2× world champion."
+//
+// Each word arrives in its own way while the hero model runs its first
+// training: Data settles out of digits, Code is typed, AI replaces ML and
+// LLM. The title comes last. Its number counts up in gold, and the gold then
+// runs through the rest of the line.
+//
+// It only runs while it can be seen: on phones the line starts below the fold,
+// so it waits for the scroll, and it pauses whenever it leaves the screen.
+//
+// The HTML is plain text. The script swaps in the moving version, so without
+// JavaScript, and with reduced motion, the line is simply there. Screen
+// readers get one hidden copy of the text and none of the steps in between.
+---
+
+<p class="hero-tagline" id="hero-tagline">
+  <span data-word>Data.</span> <span data-word>Code.</span> <span data-word>AI.</span><br />
+  <span class="tag-title" data-title>+ 2× world champion.</span>
+</p>
+
+<style is:global>
+  /* Global, because the script creates most of these elements. */
+  .hero-tagline {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(22px, 2vw, 28px);
+    line-height: 1.35;
+    margin-bottom: var(--space-5);
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .tag-title {
+    position: relative;
+    display: inline-block;
+    color: var(--primary-soft);
+    font-style: italic;
+  }
+
+  /* One letter. The letter itself always holds the width, so nothing moves  */
+  /* when something else is shown on top of it.                              */
+  .tag-letter {
+    position: relative;
+    display: inline-block;
+    white-space: pre;
+  }
+
+  .tag-over {
+    position: absolute;
+    inset: 0;
+    text-align: center;
+  }
+
+  /* Data */
+  .tag-digit {
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.72em;
+    font-weight: 400;
+    line-height: 1.9;
+  }
+
+  .is-covered > .tag-glyph {
+    visibility: hidden;
+  }
+
+  /* Code and AI wait dimmed, but with enough contrast to be read */
+  .tag-letter.is-waiting {
+    opacity: 0.45;
+  }
+
+  .has-caret::after {
+    content: '';
+    position: absolute;
+    top: 0.12em;
+    right: -2px;
+    width: 2px;
+    height: 1.05em;
+    background: var(--primary-soft);
+  }
+
+  /* AI */
+  .tag-word {
+    position: relative;
+  }
+
+  .tag-guess {
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--text-muted);
+    animation: tagGuess 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes tagGuess {
+    from { transform: translateY(0.3em); } /* no fade: it would dip below AA contrast */
+  }
+
+  .tag-word.is-guessing > .tag-letter {
+    visibility: hidden;
+  }
+
+  /* Title */
+  .tag-title > .tag-letter {
+    opacity: 0;
+    transition: opacity 350ms ease, color 500ms ease;
+  }
+
+  .tag-title > .tag-letter.is-shown {
+    opacity: 1;
+  }
+
+  .tag-title.is-counting > .tag-letter {
+    color: #FCD34D;
+    text-shadow: 0 0 16px rgba(245, 158, 11, 0.5);
+  }
+
+  .tag-reel {
+    overflow: hidden;
+  }
+
+  .tag-reel > span {
+    display: block;
+    transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .tag-title.is-hit .tag-reel {
+    animation: tagHit 450ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes tagHit {
+    35% { transform: scale(1.22); }
+  }
+
+  .tag-gold {
+    --x: -20%;
+    position: absolute;
+    left: 0;
+    top: 0;
+    opacity: 0;
+    color: #FCD34D;
+    text-shadow: 0 0 18px rgba(245, 158, 11, 0.55);
+    -webkit-mask: linear-gradient(105deg, transparent calc(var(--x) - 16%), #000 var(--x), transparent calc(var(--x) + 16%));
+    mask: linear-gradient(105deg, transparent calc(var(--x) - 16%), #000 var(--x), transparent calc(var(--x) + 16%));
+  }
+
+  @media (max-width: 768px) {
+    .tag-letter.is-waiting {
+      opacity: 0.55; /* smaller text needs more contrast */
+    }
+  }
+</style>
+
+<script>
+  // Milliseconds from the start. The first 2430 match the model's first run.
+  const START_AFTER = 600; // in view on load: let the hero's entrance finish
+  const START_AFTER_SCROLL = 200;
+  const DATA_LETTER = 156; // one more letter settles
+  const DIGIT_SWAP = 66;
+  const CODE_FROM = 830;
+  const CODE_LETTER = 146;
+  const AI_FROM = 1600;
+  const AI_GUESS = 270;
+  const GUESSES = ['ML.', 'LLM.'];
+  const TITLE_FROM = 2430;
+  // Within the title
+  const COUNT_AT = [0, 204, 544]; // when 0, 1 and 2 roll in
+  const HIT_AT = 714;
+  const SWEEP_FROM = 782;
+  const SWEEP_MS = 918;
+  const GOLD_ENDS = 1054;
+  const NUMBER_LETTERS = 4; // "+ 2×"
+
+  const line = document.querySelector<HTMLElement>('#hero-tagline');
+
+  if (line && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const make = (className: string, text = '') => {
+      const el = document.createElement('span');
+      el.className = className;
+      el.textContent = text;
+      return el;
+    };
+
+    /** Wraps every letter in its own element. */
+    const split = (el: HTMLElement) => {
+      const letters = [...(el.textContent ?? '')].map((char) => {
+        const letter = make('tag-letter');
+        letter.append(make('tag-glyph', char));
+        return letter;
+      });
+      el.replaceChildren(...letters);
+      return letters;
+    };
+
+    // ─── Build ─────────────────────────────────────────────────
+    const spoken = make('sr-only', (line.textContent ?? '').replace(/\s+/g, ' ').trim());
+    const visual = make('');
+    visual.setAttribute('aria-hidden', 'true');
+    visual.append(...line.childNodes);
+    line.replaceChildren(spoken, visual);
+
+    const words = [...visual.querySelectorAll<HTMLElement>('[data-word]')];
+    words.forEach((word) => word.classList.add('tag-word'));
+    const [data, code, ai] = words.map(split);
+    const aiWord = words[2];
+
+    const digits = data.map((letter) => {
+      const isStop = letter.textContent === '.';
+      const digit = make('tag-over tag-digit', isStop ? '.' : '0');
+      letter.append(digit);
+      letter.classList.add('is-covered');
+      return { letter, digit, isStop };
+    });
+    [...code, ...ai].forEach((letter) => letter.classList.add('is-waiting'));
+
+    const title = visual.querySelector<HTMLElement>('[data-title]')!;
+    const goldLetters = make('');
+    goldLetters.textContent = title.textContent;
+    split(goldLetters);
+    const gold = make('tag-gold');
+    gold.append(...goldLetters.childNodes);
+    const titleLetters = split(title);
+
+    const reel = make('tag-over tag-reel');
+    reel.append(...['0', '1', '2'].map((n) => make('', n)));
+    const number = titleLetters[2];
+    number.classList.add('is-covered');
+    number.append(reel);
+    title.append(gold);
+
+    // ─── Play ──────────────────────────────────────────────────
+    // Every frame is drawn from the elapsed time alone, so pausing and slow
+    // frames cannot leave the line half finished.
+    let lastSwap = -Infinity;
+
+    const showWords = (t: number) => {
+      const settled = Math.floor(t / DATA_LETTER);
+      const swap = t - lastSwap >= DIGIT_SWAP;
+      if (swap) lastSwap = t;
+      digits.forEach(({ letter, digit, isStop }, i) => {
+        letter.classList.toggle('is-covered', i >= settled);
+        digit.hidden = i < settled;
+        if (swap && !isStop) digit.textContent = String(Math.floor(Math.random() * 10));
+      });
+
+      const typed = t < CODE_FROM ? 0 : 1 + Math.floor((t - CODE_FROM) / CODE_LETTER);
+      code.forEach((letter, i) => {
+        letter.classList.toggle('is-waiting', i >= typed);
+        letter.classList.toggle('has-caret', typed <= code.length && i === typed - 1);
+      });
+
+      const step = Math.floor((t - AI_FROM) / AI_GUESS);
+      const guess = t < AI_FROM ? undefined : GUESSES[step];
+      const shown = aiWord.querySelector('.tag-guess');
+      if (shown?.textContent !== guess) {
+        shown?.remove();
+        if (guess) aiWord.append(make('tag-guess', guess));
+      }
+      aiWord.classList.toggle('is-guessing', Boolean(guess));
+      ai.forEach((letter) => letter.classList.toggle('is-waiting', t < AI_FROM));
+    };
+
+    const showTitle = (t: number) => {
+      titleLetters.slice(0, NUMBER_LETTERS).forEach((letter) => letter.classList.add('is-shown'));
+
+      const count = COUNT_AT.filter((at) => t >= at).length - 1;
+      for (const row of reel.children) (row as HTMLElement).style.transform = `translateY(${-100 * count}%)`;
+      title.classList.toggle('is-counting', t < GOLD_ENDS);
+      title.classList.toggle('is-hit', t >= HIT_AT);
+
+      const p = Math.min(1, Math.max(0, (t - SWEEP_FROM) / SWEEP_MS));
+      const x = 4 + 114 * p * p * (3 - 2 * p); // percent of the line, eased
+      gold.style.setProperty('--x', `${x}%`);
+      gold.style.opacity = p > 0 && p < 1 ? '1' : '0';
+      if (p === 0) return;
+      const edge = (title.offsetWidth * x) / 100;
+      titleLetters.forEach((letter) => {
+        if (letter.offsetLeft + letter.offsetWidth / 2 <= edge) letter.classList.add('is-shown');
+      });
+    };
+
+    const finish = () => {
+      gold.remove();
+      reel.remove();
+      number.classList.remove('is-covered');
+      title.classList.remove('is-hit');
+      digits.forEach(({ digit }) => digit.remove());
+    };
+
+    const END = TITLE_FROM + SWEEP_FROM + SWEEP_MS + 100;
+    let t = -START_AFTER;
+    let last = 0;
+    let frame = 0;
+
+    const tick = (now: number) => {
+      t += Math.min(50, now - last); // time spent in a hidden tab does not count
+      last = now;
+      showWords(Math.max(0, t));
+      if (t >= TITLE_FROM) showTitle(t - TITLE_FROM);
+      if (t < END) {
+        frame = requestAnimationFrame(tick);
+      } else {
+        inView.disconnect();
+        finish();
+      }
+    };
+
+    let started = false;
+    const inView = new IntersectionObserver(
+      ([entry]) => {
+        cancelAnimationFrame(frame);
+        if (entry.isIntersecting) {
+          started = true;
+          last = performance.now();
+          frame = requestAnimationFrame(tick);
+        } else if (!started) {
+          t = -START_AFTER_SCROLL;
+        }
+      },
+      { threshold: 0.75 }
+    );
+    inView.observe(line);
+  }
+</script>

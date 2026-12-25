@@ -13,7 +13,7 @@ const {
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 // Bump ?v= whenever og-image.jpg changes: LinkedIn & co. cache by URL.
-const ogImageUrl = new URL('/og-image.jpg?v=3', Astro.site);
+const ogImageUrl = new URL('/og-image.jpg?v=4', Astro.site);
 ---
 
 <!doctype html>
@@ -44,7 +44,7 @@ const ogImageUrl = new URL('/og-image.jpg?v=3', Astro.site);
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
 
-    <!-- Preload LCP hero image — AVIF (smallest, ~29 KB). Browser ignores -->
+    <!-- Preload LCP hero image — AVIF (smallest, ~40 KB). Browser ignores -->
     <!-- this hint if AVIF isn't supported and falls back to WebP/JPEG     -->
     <!-- via the <picture> sources in the HTML. fetchpriority="high" tells -->
     <!-- the browser to fetch this before discovering it in the HTML,      -->

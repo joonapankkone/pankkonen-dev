@@ -1,0 +1,427 @@
+---
+// A small neural network that trains in the visitor's browser.
+//
+// One input, ten tanh neurons, one output: 31 weights, fitted with Adam to
+// 26 generated points. Nothing is pre-recorded, and the data stands for
+// nothing in particular.
+//
+// Training stops by itself once the loss has not improved by 1 % for 100
+// epochs. A new point trains the same network further, so the number of
+// epochs it adds depends on how much there is to learn.
+//
+// The weights are worked out first, and every epoch is kept. The curve then
+// plays them back. Clicking during playback only makes the queue longer.
+---
+
+<div class="model" id="hero-model" role="group" aria-labelledby="model-title">
+  <p class="model-title" id="model-title">A model, training in your browser</p>
+  <canvas
+    class="model-graph"
+    role="img"
+    aria-label="Data points, and the curve that a small neural network fits to them"
+  ></canvas>
+  <p class="model-row mono">
+    <span>epoch <span data-epoch>0</span><span class="model-added" data-added></span></span>
+    <span>loss <span data-loss>–</span></span>
+  </p>
+  <p class="model-row model-actions">
+    <span>
+      <span class="on-mouse">Click</span><span class="on-touch">Tap</span> the graph to <span class="model-hot">add a point</span>
+    </span>
+    <button type="button" class="model-hot">Add random<span class="sr-only"> point</span></button>
+  </p>
+</div>
+
+<noscript><style is:inline>#hero-model { display: none; }</style></noscript>
+
+<style>
+  .model {
+    background: #0E172B;
+    border-top: 1px solid #2A3860;
+    padding: 14px 16px 12px;
+  }
+
+  .model-title {
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .model-graph {
+    display: block;
+    width: 100%;
+    height: 88px;
+    margin: 10px 0 8px;
+    cursor: crosshair;
+    touch-action: manipulation;
+  }
+
+  .model-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .model-actions {
+    flex-wrap: wrap;
+    row-gap: 0;
+    margin-top: 9px;
+    padding-top: 9px;
+    border-top: 1px solid #22304F;
+    font-size: 12.5px;
+  }
+
+  /* Amber marks what the visitor adds: the points, their epochs and the    */
+  /* two ways to add one.                                                   */
+  .model-hot,
+  .model-added {
+    color: var(--amber);
+  }
+
+  .model-added {
+    margin-left: 8px;
+  }
+
+  .model-hot {
+    font-weight: 500;
+  }
+
+  button.model-hot {
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    font-size: inherit;
+    cursor: pointer;
+    transition: color 200ms ease;
+  }
+
+  button.model-hot:hover {
+    color: #FCD34D;
+  }
+
+  .on-touch {
+    display: none;
+  }
+
+  @media (hover: none) {
+    .on-mouse { display: none; }
+    .on-touch { display: inline; }
+  }
+
+  @media (max-width: 768px) {
+    .model {
+      border: 1px solid #2A3860;
+      border-radius: 12px;
+    }
+
+    .model-graph {
+      height: 110px;
+    }
+
+    button.model-hot {
+      padding: 10px 0;
+    }
+  }
+</style>
+
+<script>
+  type Point = { x: number; y: number; added: boolean };
+
+  const HIDDEN = 10;
+  const WEIGHTS = 3 * HIDDEN + 1; // input weights, biases, output weights, output bias
+  const BIAS = 3 * HIDDEN;
+  const LEARNING_RATE = 0.0045;
+
+  // Early stopping
+  const MIN_GAIN = 0.01;
+  const PATIENCE = 100;
+  const MAX_EPOCHS = 3000;
+
+  const MAX_POINTS = 60;
+  const FIRST_RUN_MS = 1700;
+  const ADDED_RUN_MS = 800;
+  const MS_PER_POINT = 28;
+  const Y_SCALE = 0.52; // share of the graph's height that one unit of y takes
+
+  const root = document.querySelector<HTMLElement>('#hero-model');
+  const canvas = root?.querySelector('canvas');
+  const ctx = canvas?.getContext('2d');
+
+  if (root && canvas && ctx) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const epochEl = root.querySelector<HTMLElement>('[data-epoch]')!;
+    const addedEl = root.querySelector<HTMLElement>('[data-added]')!;
+    const lossEl = root.querySelector<HTMLElement>('[data-loss]')!;
+
+    const css = getComputedStyle(document.documentElement);
+    const token = (name: string) => css.getPropertyValue(name).trim();
+    const color = { data: token('--text-muted'), curve: token('--primary-soft'), added: token('--amber'), grid: '#22304F' };
+
+    // Seeded, so every visitor starts from the same data and weights.
+    let seed = 7;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+    const points: Point[] = Array.from({ length: 26 }, (_, i) => {
+      const x = -0.96 + (1.92 * (i + random() * 0.8)) / 26;
+      return { x, y: 0.5 * Math.sin(3.1 * x + 0.5) + 0.22 * x + (random() - 0.5) * 0.3, added: false };
+    });
+
+    // ─── Network ───────────────────────────────────────────────
+    const trained = Array.from({ length: WEIGHTS }, (_, i) =>
+      (random() - 0.5) * (i < HIDDEN ? 6 : i < 2 * HIDDEN ? 4 : 0.04)
+    );
+    const mean = new Array<number>(WEIGHTS).fill(0);
+    const variance = new Array<number>(WEIGHTS).fill(0);
+    let steps = 0;
+
+    const predict = (w: number[], x: number) => {
+      let sum = w[BIAS];
+      for (let j = 0; j < HIDDEN; j++) sum += w[2 * HIDDEN + j] * Math.tanh(w[j] * x + w[HIDDEN + j]);
+      return sum;
+    };
+
+    const lossOf = (w: number[]) =>
+      points.reduce((sum, p) => sum + (predict(w, p.x) - p.y) ** 2, 0) / points.length;
+
+    /** One pass over all points and one Adam update. Returns the loss before the update. */
+    const trainEpoch = () => {
+      const grad = new Array<number>(WEIGHTS).fill(0);
+      const active = new Array<number>(HIDDEN);
+      let total = 0;
+
+      for (const { x, y } of points) {
+        let out = trained[BIAS];
+        for (let j = 0; j < HIDDEN; j++) {
+          active[j] = Math.tanh(trained[j] * x + trained[HIDDEN + j]);
+          out += trained[2 * HIDDEN + j] * active[j];
+        }
+        const error = out - y;
+        total += error * error;
+        grad[BIAS] += 2 * error;
+        for (let j = 0; j < HIDDEN; j++) {
+          const back = 2 * error * trained[2 * HIDDEN + j] * (1 - active[j] ** 2);
+          grad[2 * HIDDEN + j] += 2 * error * active[j];
+          grad[j] += back * x;
+          grad[HIDDEN + j] += back;
+        }
+      }
+
+      steps++;
+      for (let i = 0; i < WEIGHTS; i++) {
+        const g = grad[i] / points.length;
+        mean[i] = 0.9 * mean[i] + 0.1 * g;
+        variance[i] = 0.999 * variance[i] + 0.001 * g * g;
+        trained[i] -=
+          (LEARNING_RATE * (mean[i] / (1 - 0.9 ** steps))) /
+          (Math.sqrt(variance[i] / (1 - 0.999 ** steps)) + 1e-8);
+      }
+      return total / points.length;
+    };
+
+    // ─── Training run ──────────────────────────────────────────
+    const history: number[][] = []; // the weights after every epoch
+    const untrained = trained.slice();
+    let run = { best: Infinity, stale: 0, epochs: 0, done: false };
+
+    /** Trains until the run stops by itself, or until the time is up. */
+    const train = (budgetMs = Infinity) => {
+      const stopAt = performance.now() + budgetMs;
+      while (!run.done) {
+        const loss = trainEpoch();
+        history.push(trained.slice());
+        run.epochs++;
+        if (loss < run.best * (1 - MIN_GAIN)) {
+          run.best = loss;
+          run.stale = 0;
+        } else {
+          run.stale++;
+        }
+        run.done = run.stale >= PATIENCE || run.epochs >= MAX_EPOCHS;
+        if (performance.now() > stopAt) break;
+      }
+    };
+
+    // ─── Drawing ───────────────────────────────────────────────
+    let shownPoints = 0;
+    let shownEpochs = 0;
+    let addedFrom = 0; // epoch count when the latest series of clicks began
+    let pointer: { x: number; y: number } | null = null;
+
+    const draw = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (!w || !h) return;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const px = (x: number) => ((x + 1) / 2) * w;
+      const py = (y: number) => h / 2 - y * h * Y_SCALE;
+      const line = (stroke: string, width: number, path: () => void) => {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        path();
+        ctx.stroke();
+      };
+
+      line(color.grid, 1, () => {
+        for (let i = 1; i < 4; i++) {
+          const y = Math.round((h * i) / 4) + 0.5;
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+        }
+      });
+
+      points.slice(0, Math.floor(shownPoints)).forEach((p) => {
+        ctx.fillStyle = p.added ? color.added : color.data;
+        ctx.beginPath();
+        ctx.arc(px(p.x), py(p.y), p.added ? 3.4 : 2.4, 0, 2 * Math.PI);
+        ctx.fill();
+      });
+
+      const weights = shownEpochs ? history[shownEpochs - 1] : untrained;
+
+      if (shownEpochs) {
+        ctx.lineJoin = 'round';
+        line(color.curve, 2, () => {
+          for (let i = 0; i <= 160; i++) {
+            const x = -1 + i / 80;
+            ctx.lineTo(px(x), py(predict(weights, x)));
+          }
+        });
+      }
+
+      // Where a click would land, and how far that is from the curve.
+      if (pointer) {
+        const { x, y } = pointer;
+        ctx.globalAlpha = 0.45;
+        line(color.added, 1, () => {
+          ctx.moveTo(px(x), py(y));
+          ctx.lineTo(px(x), py(predict(weights, x)));
+        });
+        ctx.globalAlpha = 1;
+        line(color.added, 1.5, () => ctx.arc(px(x), py(y), 4.5, 0, 2 * Math.PI));
+      }
+
+      epochEl.textContent = String(shownEpochs);
+      addedEl.textContent = addedFrom && shownEpochs > addedFrom ? `+${shownEpochs - addedFrom}` : '';
+      lossEl.textContent = lossOf(weights).toFixed(3);
+    };
+
+    // ─── Playback ──────────────────────────────────────────────
+    let frame = 0;
+    let lastTime = 0;
+    let playUntil = 0;
+
+    const tick = (now: number) => {
+      frame = 0;
+      const dt = Math.min(50, Math.max(1, now - lastTime));
+      lastTime = now;
+
+      if (shownPoints < points.length || !run.done) {
+        // The data appears while the first run is computed in short slices.
+        shownPoints = Math.min(points.length, shownPoints + dt / MS_PER_POINT);
+        train(6);
+        playUntil = now + FIRST_RUN_MS;
+      } else {
+        // Spread what is left evenly over the time that is left.
+        const left = history.length - shownEpochs;
+        shownEpochs += Math.min(left, Math.ceil((left * dt) / Math.max(dt, playUntil - now)));
+      }
+
+      draw();
+      if (shownPoints < points.length || shownEpochs < history.length) play();
+    };
+
+    const play = () => {
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+
+    const start = () => {
+      if (frame) return;
+      lastTime = performance.now();
+      play();
+    };
+
+    const showResult = () => {
+      train();
+      shownPoints = points.length;
+      shownEpochs = history.length;
+      draw();
+    };
+
+    // ─── Adding points ─────────────────────────────────────────
+    const addPoint = (x: number, y: number) => {
+      train(); // finish the first run if it is still going
+      if (shownEpochs === history.length) addedFrom = history.length;
+
+      points.push({ x, y, added: true });
+      if (points.length > MAX_POINTS) points.splice(points.findIndex((p) => p.added), 1);
+      shownPoints = points.length;
+
+      run = { best: Infinity, stale: 0, epochs: 0, done: false };
+      train();
+
+      if (reduced) return showResult();
+      playUntil = performance.now() + ADDED_RUN_MS;
+      start();
+    };
+
+    const toData = (e: MouseEvent) => {
+      const box = canvas.getBoundingClientRect();
+      return {
+        x: ((e.clientX - box.left) / box.width) * 2 - 1,
+        y: (box.height / 2 - (e.clientY - box.top)) / (box.height * Y_SCALE),
+      };
+    };
+
+    const point = (next: typeof pointer) => {
+      pointer = next;
+      if (!frame) draw();
+    };
+
+    canvas.addEventListener('click', (e) => {
+      const { x, y } = toData(e);
+      addPoint(x, y);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'mouse') point(toData(e));
+    });
+    canvas.addEventListener('pointerleave', () => point(null));
+    root.querySelector('button')!.addEventListener('click', () => {
+      addPoint(random() * 1.9 - 0.95, (random() - 0.5) * 1.5);
+    });
+    new ResizeObserver(() => { if (!frame) draw(); }).observe(canvas);
+
+    // ─── First run ─────────────────────────────────────────────
+    // In view on load: wait for the hero's entrance. HeroTagline waits just as
+    // long. Further down (small screens): start on arrival.
+    if (reduced) {
+      showResult();
+    } else if (root.getBoundingClientRect().top < window.innerHeight * 0.9) {
+      setTimeout(start, 600);
+    } else {
+      const io = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return;
+          io.disconnect();
+          start();
+        },
+        { threshold: 0.4 }
+      );
+      io.observe(root);
+    }
+  }
+</script>

@@ -16,7 +16,7 @@ Hand-built with Astro: one page, no runtime framework, Lighthouse 100 on desktop
 
 <br/>
 
-<img src=".github/assets/hero.jpg" alt="pankkonen.dev hero section: name in a serif display face, tagline and portrait on a deep navy background" width="100%" />
+<img src=".github/assets/hero.jpg" alt="pankkonen.dev hero section: name in a serif display face and tagline, next to a portrait with a small neural network training below it" width="100%" />
 
 </div>
 
@@ -46,7 +46,7 @@ The page has five chapters:
 
 | # | Chapter | What it shows |
 |---|---------|---------------|
-| 00 | **Intro** | Name, tagline, availability status, contact links and portrait |
+| 00 | **Intro** | Name, tagline, availability status, contact links, portrait and a small model that trains in the browser |
 | 01 | **Experience** | Two-track timeline with work on one side and studies on the other |
 | 02 | **Stack** | Tools in four categories: Data & Python, Machine learning, AI & agents, Cloud & DevOps |
 | 03 | **Projects** | Three case studies in a list-and-view layout, each with its own small figure |
@@ -54,12 +54,13 @@ The page has five chapters:
 
 ## Highlights
 
-- **Ships almost no JavaScript.** Astro renders everything to static HTML at build time. The client-side scripts are small and vanilla: `IntersectionObserver` handlers and the project switcher. No animation library or UI framework loads at runtime.
+- **Ships almost no JavaScript.** Astro renders everything to static HTML at build time. The client-side scripts are small and vanilla: `IntersectionObserver` handlers, the project switcher, the hero model and the tagline. No animation library or UI framework loads at runtime.
+- **A model that trains on the page.** The hero holds a neural network with 31 weights, written in plain TypeScript with no library. It fits a curve to 26 generated points in the visitor's browser and stops when the loss no longer improves. Clicking the graph adds a point, and the network trains on.
 - **Motion built only from CSS keyframes.** The hero has a staggered load-in, sections reveal as they scroll into view, and the five section dividers replay their sweep on every pass in both directions.
 - **Chapter rail.** A sticky marker on the right edge tracks the current section and expands into labels on hover.
 - **Projects that adapt.** On desktop a list switches one large view, and a project is always open. On small screens the same markup becomes an accordion that opens under the tapped row.
 - **Video only when visible.** The *Beyond the Code* clip plays only while it is on screen. Mobile gets a lighter 720p encode, and reduced-motion users see a still poster frame.
-- **Fast images.** The hero portrait is served as AVIF (29 KB), with WebP and JPEG fallbacks and a preload hint for LCP.
+- **Fast images.** The hero portrait is served as AVIF (40 KB), with WebP and JPEG fallbacks and a preload hint for LCP.
 
 ## Screenshots
 
@@ -118,7 +119,7 @@ All visual decisions live as CSS custom properties in [`src/styles/global.css`](
 | `--text` | `#E8EDF5` | Primary text |
 | `--text-muted` | `#8A94A8` | Secondary text and mono labels |
 | `--primary-soft` | `#60A5FA` | Italic emphasis in headings |
-| `--amber` | `#F59E0B` | The single accent: status dot, active chapter, dividers |
+| `--amber` | `#F59E0B` | The single accent: status dot, active chapter, dividers, points added to the hero model |
 | `--cyan` | `#22D3EE` | Frontend category tint |
 
 **Typography.** Headings are set in Fraunces, body text in DM Sans and labels in JetBrains Mono. Display sizes scale fluidly with `clamp()`.
@@ -136,7 +137,7 @@ All visual decisions live as CSS custom properties in [`src/styles/global.css`](
 
 - Semantic landmarks, a logical heading order and a *Skip to content* link
 - Full keyboard navigation with visible focus rings
-- `prefers-reduced-motion` support: content appears without transitions and the video shows its poster frame
+- `prefers-reduced-motion` support: content appears without transitions, the hero model and tagline show their end result at once and the video shows its poster frame
 - Descriptive `alt` text, and `aria-hidden` on purely decorative elements
 - Colour contrast checked against WCAG AA
 
@@ -149,6 +150,8 @@ src/
 ├── pages/
 │   └── index.astro             # Page composition, hero, scroll-reveal observer
 ├── components/
+│   ├── HeroModel.astro         # Neural network that trains in the browser
+│   ├── HeroTagline.astro       # Tagline that arrives word by word
 │   ├── ChapterMarker.astro     # Sticky right-rail wayfinder (00–04)
 │   ├── Experience.astro        # Two-track work / study timeline
 │   ├── Stack.astro             # Four-category tool index
@@ -156,7 +159,7 @@ src/
 │   ├── ProjectVisual.astro     # One inline SVG figure per project
 │   ├── Beyond.astro            # Full-bleed ambient video section
 │   ├── Icon.astro              # Inline icon set (Bootstrap Icons)
-│   ├── Footer.astro            # Contact links and colophon
+│   ├── Footer.astro            # Contact links, colophon and version
 │   └── *Divider.astro          # Five section transitions
 └── styles/
     └── global.css              # Design tokens, base typography, shared motion
@@ -200,7 +203,7 @@ Every push to `main` triggers a Cloudflare build. The `dist/` output is served a
 ### Releasing
 
 1. Move the entries under *Unreleased* in [`CHANGELOG.md`](CHANGELOG.md) to a new version with today's date.
-2. Set the same version in `package.json` and `package-lock.json` with `npm version <version> --no-git-tag-version`.
+2. Set the same version in `package.json` and `package-lock.json` with `npm version <version> --no-git-tag-version`. The footer reads its version number from there.
 3. Commit, tag the commit as `v<version>` and push with `git push --follow-tags`.
 
 New commit messages follow [Conventional Commits](https://www.conventionalcommits.org).

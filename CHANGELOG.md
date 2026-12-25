@@ -10,6 +10,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-25
+
+The hero now holds a small neural network that trains in the browser. The reasoning is in the [design record](docs/design/specs/2026-12-25-hero-model.md).
+
+### Added
+
+- Hero model (`HeroModel.astro`): a network that fits a curve to 26 points and trains further when the visitor adds one
+- Version number in the footer, read from `package.json` and linked to this changelog
+
+### Changed
+
+- New portrait, framed together with the model. On small screens the model sits below the contact links
+- The tagline arrives word by word while the model trains, and the world championships count up last (`HeroTagline.astro`)
+- The hero frame scales with the window height, so it fits above the fold on laptops
+- Tighter hero spacing on phones, so the photo, name and tagline fit on the first screen
+- Social preview image shows the new portrait
+
 ## [1.1.0] - 2026-12-24
 
 The site now points at AI and data roles, and the Projects section works differently. The reasoning is in the [design record](docs/design/specs/2026-12-24-ai-data-refresh.md).
@@ -57,6 +74,7 @@ First public release, live on [pankkonen.dev](https://pankkonen.dev).
 - Full-bleed video section that plays only while it is on screen
 - Automatic deploys from `main` to Cloudflare Workers
 
-[Unreleased]: https://github.com/joonapankkone/pankkonen-dev/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/joonapankkone/pankkonen-dev/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/joonapankkone/pankkonen-dev/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/joonapankkone/pankkonen-dev/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/joonapankkone/pankkonen-dev/releases/tag/v1.0.0

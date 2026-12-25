@@ -4,6 +4,8 @@ import Experience from '../components/Experience.astro';
 import Stack from '../components/Stack.astro';
 import Projects from '../components/Projects.astro';
 import Beyond from '../components/Beyond.astro';
+import HeroModel from '../components/HeroModel.astro';
+import HeroTagline from '../components/HeroTagline.astro';
 import Icon from '../components/Icon.astro';
 import Footer from '../components/Footer.astro';
 import ChapterMarker from '../components/ChapterMarker.astro';
@@ -32,10 +34,7 @@ import BeyondBottomDivider from '../components/BeyondBottomDivider.astro';
         Joona<br />Pankkonen
       </h1>
 
-      <p class="hero-tagline" id="hero-tagline">
-        Data. Code. AI.<br />
-        <span class="hero-italic">+ 2× world champion.</span>
-      </p>
+      <HeroTagline />
 
       <!-- id="contact" keeps old pankkonen.dev/#contact links working -->
       <div class="hero-links" id="contact">
@@ -49,11 +48,12 @@ import BeyondBottomDivider from '../components/BeyondBottomDivider.astro';
 
     </div>
 
-    <!-- Right column: photo -->
+    <!-- Right column: photo and model in one frame. On small screens the
+         frame dissolves: photo first, then the name, then the model. -->
     <div class="hero-right" id="hero-image">
       <div class="hero-photo-wrap">
         <!-- AVIF / WebP / JPEG fallback. Source order = browser picks first supported.
-             AVIF ~29 KB · WebP ~43 KB · JPEG ~223 KB (legacy fallback). -->
+             AVIF ~40 KB · WebP ~44 KB · JPEG ~121 KB (legacy fallback). -->
         <picture>
           <source srcset="/joona.avif" type="image/avif" />
           <source srcset="/joona.webp" type="image/webp" />
@@ -69,9 +69,8 @@ import BeyondBottomDivider from '../components/BeyondBottomDivider.astro';
         </picture>
         <!-- Bottom fade: blends photo into page background -->
         <div class="photo-fade-bottom"></div>
-        <!-- Subtle blue glow accent -->
-        <div class="photo-glow"></div>
       </div>
+      <HeroModel />
     </div>
 
   </section>
@@ -162,22 +161,6 @@ import BeyondBottomDivider from '../components/BeyondBottomDivider.astro';
     margin-bottom: var(--space-3);
   }
 
-  .hero-tagline {
-    font-family: var(--font-display);
-    font-weight: 300;
-    font-size: clamp(22px, 2vw, 28px);
-    line-height: 1.35;
-    max-width: 20ch;
-    margin-bottom: var(--space-5);
-    color: var(--text);
-  }
-
-  .hero-italic {
-    color: var(--primary-soft);
-    font-style: italic;
-    font-weight: 300;
-  }
-
   /* ─── Status dot ────────────────────────────────────────────── */
   .hero-status {
     display: flex;
@@ -221,23 +204,21 @@ import BeyondBottomDivider from '../components/BeyondBottomDivider.astro';
   }
 
 
-  /* ─── Right column: photo ───────────────────────────────────── */
+  /* ─── Right column: photo + model ───────────────────────────── */
+  /* The width follows the window height, so the whole frame fits     */
+  /* above the fold on laptops. 330px = model (~185) + space around.   */
   .hero-right {
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    justify-self: center;
+    width: 100%;
+    max-width: clamp(290px, calc((100svh - 330px) * 0.95), 440px);
+    border: 1px solid #2A3860;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 0 40px 0 rgba(59, 130, 246, 0.08);
   }
 
   .hero-photo-wrap {
     position: relative;
-    width: 100%;
-    max-width: 440px;
-    border-radius: 16px;
-    overflow: hidden;
-    /* Thin blue accent border */
-    box-shadow:
-      0 0 0 1px var(--rule),
-      0 0 40px 0 rgba(59, 130, 246, 0.08);
   }
 
   /* Ensure <picture> wrapper doesn't introduce inline-element gaps */
@@ -249,20 +230,20 @@ import BeyondBottomDivider from '../components/BeyondBottomDivider.astro';
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 3 / 4;
+    aspect-ratio: 1 / 1.05;
     object-fit: cover;
-    object-position: center top;
+    object-position: center 36%;
     /* Soften any blur/noise slightly */
     filter: contrast(1.04) brightness(0.97);
   }
 
-  /* Gradient fade at the bottom — blends into page bg */
+  /* Gradient fade at the bottom — leads into the model below */
   .photo-fade-bottom {
     position: absolute;
     bottom: 0;
     left: 0;
     right: 0;
-    height: 45%;
+    height: 34%;
     background: linear-gradient(
       to bottom,
       transparent 0%,
@@ -272,36 +253,44 @@ import BeyondBottomDivider from '../components/BeyondBottomDivider.astro';
     pointer-events: none;
   }
 
-  /* Subtle blue glow — sits behind the image at the sides */
-  .photo-glow {
-    position: absolute;
-    inset: 0;
-    border-radius: 16px;
-    box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.12);
-    pointer-events: none;
-  }
-
   /* ─── Mobile ────────────────────────────────────────────────── */
   @media (max-width: 768px) {
     .hero {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       min-height: auto;
-      padding-top: 100px;
-      gap: var(--space-8);
+      /* Tight, so that the photo, name and tagline share the first screen. */
+      padding-block: var(--space-3) var(--space-5);
+      gap: var(--space-3);
+    }
+
+    .hero-eyebrow-row {
+      margin-bottom: var(--space-2);
+    }
+
+    .hero-name {
+      margin-bottom: var(--space-2);
+    }
+
+    .status-text {
+      text-wrap: balance;
     }
 
     .hero-right {
-      order: -1;
+      display: contents;
     }
 
     .hero-photo-wrap {
-      max-width: 100%;
+      order: -1;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px var(--rule),
+        0 0 40px 0 rgba(59, 130, 246, 0.08);
     }
 
+    /* Square: a wider crop would cut the head. */
     .hero-photo {
-      aspect-ratio: 4 / 3;
-      /* Drop the framing window so the face sits closer to centre on  */
-      /* the wider mobile crop (4/3) instead of clinging to the top.    */
+      aspect-ratio: 1 / 1;
       object-position: center 30%;
     }
   }
@@ -349,13 +338,22 @@ import BeyondBottomDivider from '../components/BeyondBottomDivider.astro';
   #hero-tagline     { animation-duration: 0.6s; animation-delay: 0.45s; }
   #contact         { animation-duration: 0.5s; animation-delay: 0.60s; }
 
+  /* On small screens #hero-image has no box of its own, so the photo moves. */
+  @media (max-width: 768px) {
+    .hero-photo-wrap {
+      transform: translateY(24px);
+      animation: heroImageReveal 0.7s cubic-bezier(0.215, 0.61, 0.355, 1) 0.35s forwards;
+    }
+  }
+
   /* Reduced motion: skip the entrance — hold rest state immediately. */
   @media (prefers-reduced-motion: reduce) {
     #hero-eyebrow-row,
     #hero-name,
     #hero-tagline,
     #contact,
-    #hero-image {
+    #hero-image,
+    .hero-photo-wrap {
       animation: none;
       opacity: 1;
       transform: none;
