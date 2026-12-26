@@ -1,7 +1,8 @@
 ---
 // One small figure per project, drawn as inline SVG.
 //   thesis  walk-forward testing: the training window grows, the test block follows
-//   car     mean absolute error by price segment (used-car-prediction README, Results)
+//   car     mean absolute error by price segment (used-car-prediction README, Results).
+//           Highlighted: $10k–50k, where the project found the model to work best
 //   site    Lighthouse performance on the live site
 
 interface Props {
@@ -13,9 +14,9 @@ const { kind } = Astro.props;
 const folds = [0, 1, 2, 3, 4];
 const segments = [
   { label: '0–10k', mae: 1186 },
-  { label: '10–20k', mae: 1343 },
-  { label: '20–30k', mae: 1699 },
-  { label: '30–50k', mae: 2502 },
+  { label: '10–20k', mae: 1343, best: true },
+  { label: '20–30k', mae: 1699, best: true },
+  { label: '30–50k', mae: 2502, best: true },
   { label: '50–75k', mae: 4833 },
   { label: '75k+', mae: 5935 },
 ];
@@ -41,17 +42,21 @@ const ring = 2 * Math.PI * 46;
 )}
 
 {kind === 'car' && (
-  <svg class="pv" viewBox="0 0 320 166" role="img" aria-label="Mean absolute error by price segment: from 1,186 dollars for the cheapest cars to 5,935 for cars above 75,000">
+  <svg class="pv" viewBox="0 0 320 166" role="img" aria-label="Mean error by car price. The model works best between 10,000 and 50,000 dollars, where the error is 1,343 to 2,502 dollars. It is 1,186 below that range, 4,833 from 50,000 to 75,000 and 5,935 above 75,000.">
     {segments.map((s, i) => {
-      const h = (s.mae / maxMae) * 100;
+      const h = (s.mae / maxMae) * 84;
       return (
         <g>
-          <rect class:list={['pv-grow-y', i < 4 ? 'pv-base' : 'pv-mark']} x={i * 54} y={124 - h} width="42" height={h} rx="2" style={`--i:${i}`} />
-          <text class="pv-value" x={i * 54 + 21} y={117 - h} text-anchor="middle">{(s.mae / 1000).toFixed(1)}k</text>
-          <text x={i * 54 + 21} y="139" text-anchor="middle">{s.label}</text>
+          <rect class:list={['pv-grow-y', s.best ? 'pv-mark' : 'pv-base']} x={i * 54} y={124 - h} width="42" height={h} rx="2" style={`--i:${i}`} />
+          <text class:list={{ 'pv-value': s.best }} x={i * 54 + 21} y={117 - h} text-anchor="middle">{(s.mae / 1000).toFixed(1)}k</text>
+          <text class:list={{ 'pv-value': s.best }} x={i * 54 + 21} y="139" text-anchor="middle">{s.label}</text>
         </g>
       );
     })}
+    <g class="pv-fade" style="--i:5">
+      <path class="pv-bracket" d="M54 58v-6h150v6" />
+      <text class="pv-key" x="129" y="44" text-anchor="middle">Best range</text>
+    </g>
     <text x="0" y="160">Mean error in USD, by car price</text>
   </svg>
 )}
@@ -95,6 +100,12 @@ const ring = 2 * Math.PI * 46;
 
   .pv-base { fill: #33456E; }
   .pv-mark { fill: var(--accent); }
+
+  .pv-bracket {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.5;
+  }
 
   .pv-track,
   .pv-ring {
