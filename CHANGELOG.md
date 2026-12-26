@@ -10,6 +10,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-26
+
+The figures now say what they mean. The reasoning is in the [design record](docs/design/specs/2026-12-25-explain-the-numbers.md).
+
+### Added
+
+- Hero model: "What is this?" opens a box that explains what the network does and why it is there (`HeroModelAbout.astro`)
+
+### Changed
+
+- Used car project: the chart highlights the price range where the model works best, $10,000–$50,000, where it used to highlight the largest errors. The result text names the same range
+
+### Fixed
+
+- Tagline: the changing word before "AI." sits on the same line as the others
+
 ## [1.2.2] - 2026-12-25
 
 ### Fixed
@@ -88,7 +104,8 @@ First public release, live on [pankkonen.dev](https://pankkonen.dev).
 - Full-bleed video section that plays only while it is on screen
 - Automatic deploys from `main` to Cloudflare Workers
 
-[Unreleased]: https://github.com/joonapankkone/pankkonen-dev/compare/v1.2.2...HEAD
+[Unreleased]: https://github.com/joonapankkone/pankkonen-dev/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/joonapankkone/pankkonen-dev/compare/v1.2.2...v1.3.0
 [1.2.2]: https://github.com/joonapankkone/pankkonen-dev/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/joonapankkone/pankkonen-dev/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/joonapankkone/pankkonen-dev/compare/v1.1.0...v1.2.0
