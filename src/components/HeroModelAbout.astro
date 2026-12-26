@@ -1,0 +1,162 @@
+---
+// What the hero model does and why it is on the page. Opened with the button
+// in the model's header (HeroModel.astro).
+//
+// On wide screens the box hangs below the frame, outside the layout, so the
+// photo and the graph stay where they are. The hero makes room for it with a
+// margin. On small screens it simply takes its place under the model.
+---
+
+<div class="about" id="model-about">
+  <div class="about-clip">
+    <div class="about-box">
+      <p class="about-key">
+        <span><i class="dot"></i>Data</span>
+        <span><i class="line"></i>The model</span>
+        <span><i class="dot dot-added"></i>Points you add</span>
+      </p>
+      <p class="about-title">What it does</p>
+      <p>
+        A small neural network learns a curve from the points. In each epoch it
+        goes through all of them, measures its error (the loss) and adjusts its
+        weights to reduce it. Training stops when the loss improves by less
+        than 1% in 100 epochs.
+      </p>
+      <p class="about-title">Why it is here</p>
+      <p>
+        The LSTM models in my thesis learn the same way, from market data
+        instead of sample points. <a href="#projects">See the thesis</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .about {
+    position: absolute;
+    z-index: 5;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows 400ms cubic-bezier(0.16, 1, 0.3, 1),
+      visibility 400ms;
+  }
+
+  .about.is-open {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+
+  .about-clip {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .about-box {
+    margin-top: 12px;
+    padding: 14px 16px;
+    border: 1px solid #2A3860;
+    border-radius: 12px;
+    background: #0E172B;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .about-title {
+    margin: 12px 0 2px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.55;
+    letter-spacing: 0;
+  }
+
+  .about-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    font-size: 13px;
+  }
+
+  .about-key span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--text-muted);
+  }
+
+  .dot-added {
+    background: var(--amber);
+  }
+
+  .line {
+    width: 16px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--primary-soft);
+  }
+
+  .about-box a {
+    color: var(--primary-soft);
+    text-decoration: underline;
+    text-decoration-color: #2A4A80;
+    text-underline-offset: 4px;
+    white-space: nowrap;
+  }
+
+  .about-box a:hover {
+    color: var(--text);
+  }
+
+  @media (max-width: 768px) {
+    /* Closer to the model than the hero's gap, and no gap at all when closed */
+    .about {
+      position: static;
+      margin-top: calc(-1 * var(--space-3));
+      transition:
+        grid-template-rows 400ms cubic-bezier(0.16, 1, 0.3, 1),
+        visibility 400ms;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .about { transition: none; }
+  }
+</style>
+
+<script>
+  const about = document.querySelector<HTMLElement>('#model-about');
+  const toggle = document.querySelector<HTMLButtonElement>('[aria-controls="model-about"]');
+  const hero = document.querySelector<HTMLElement>('#hero');
+  const box = about?.querySelector<HTMLElement>('.about-box');
+
+  if (about && toggle && hero && box) {
+    const small = window.matchMedia('(max-width: 768px)');
+
+    const makeRoom = () => {
+      const open = about.classList.contains('is-open');
+      const over =
+        about.getBoundingClientRect().top + box.offsetHeight + 40 - hero.getBoundingClientRect().bottom;
+      hero.style.marginBottom = open && !small.matches && over > 0 ? `${Math.ceil(over)}px` : '';
+    };
+
+    toggle.addEventListener('click', () => {
+      const open = about.classList.toggle('is-open');
+      toggle.setAttribute('aria-expanded', String(open));
+      makeRoom();
+    });
+    window.addEventListener('resize', makeRoom);
+  }
+</script>

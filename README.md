@@ -55,7 +55,7 @@ The page has five chapters:
 ## Highlights
 
 - **Ships almost no JavaScript.** Astro renders everything to static HTML at build time. The client-side scripts are small and vanilla: `IntersectionObserver` handlers, the project switcher, the hero model and the tagline. No animation library or UI framework loads at runtime.
-- **A model that trains on the page.** The hero holds a neural network with 31 weights, written in plain TypeScript with no library. It fits a curve to 26 generated points in the visitor's browser and stops when the loss no longer improves. Clicking the graph adds a point, and the network trains on.
+- **A model that trains on the page.** The hero holds a neural network with 31 weights, written in plain TypeScript with no library. It fits a curve to 26 generated points in the visitor's browser and stops when the loss no longer improves. Clicking the graph adds a point, and the network trains on. A box behind "What is this?" explains what it does and why it is there.
 - **Motion built only from CSS keyframes.** The hero has a staggered load-in, sections reveal as they scroll into view, and the five section dividers replay their sweep on every pass in both directions.
 - **Chapter rail.** A sticky marker on the right edge tracks the current section and expands into labels on hover.
 - **Projects that adapt.** On desktop a list switches one large view, and a project is always open. On small screens the same markup becomes an accordion that opens under the tapped row.
@@ -151,6 +151,7 @@ src/
 │   └── index.astro             # Page composition, hero, scroll-reveal observer
 ├── components/
 │   ├── HeroModel.astro         # Neural network that trains in the browser
+│   ├── HeroModelAbout.astro    # What the hero model does and why it is there
 │   ├── HeroTagline.astro       # Tagline that arrives word by word
 │   ├── ChapterMarker.astro     # Sticky right-rail wayfinder (00–04)
 │   ├── Experience.astro        # Two-track work / study timeline

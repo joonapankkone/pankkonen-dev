@@ -5,6 +5,7 @@ import Stack from '../components/Stack.astro';
 import Projects from '../components/Projects.astro';
 import Beyond from '../components/Beyond.astro';
 import HeroModel from '../components/HeroModel.astro';
+import HeroModelAbout from '../components/HeroModelAbout.astro';
 import HeroTagline from '../components/HeroTagline.astro';
 import Icon from '../components/Icon.astro';
 import Footer from '../components/Footer.astro';
@@ -50,27 +51,30 @@ import BeyondBottomDivider from '../components/BeyondBottomDivider.astro';
 
     <!-- Right column: photo and model in one frame. On small screens the
          frame dissolves: photo first, then the name, then the model. -->
-    <div class="hero-right" id="hero-image">
-      <div class="hero-photo-wrap">
-        <!-- AVIF / WebP / JPEG fallback. Source order = browser picks first supported.
-             AVIF ~40 KB · WebP ~44 KB · JPEG ~121 KB (legacy fallback). -->
-        <picture>
-          <source srcset="/joona.avif" type="image/avif" />
-          <source srcset="/joona.webp" type="image/webp" />
-          <img
-            src="/joona.jpeg"
-            alt="Joona Pankkonen"
-            class="hero-photo"
-            width="440"
-            height="587"
-            loading="eager"
-            fetchpriority="high"
-          />
-        </picture>
-        <!-- Bottom fade: blends photo into page background -->
-        <div class="photo-fade-bottom"></div>
+    <div class="hero-side" id="hero-image">
+      <div class="hero-right">
+        <div class="hero-photo-wrap">
+          <!-- AVIF / WebP / JPEG fallback. Source order = browser picks first supported.
+               AVIF ~40 KB · WebP ~44 KB · JPEG ~121 KB (legacy fallback). -->
+          <picture>
+            <source srcset="/joona.avif" type="image/avif" />
+            <source srcset="/joona.webp" type="image/webp" />
+            <img
+              src="/joona.jpeg"
+              alt="Joona Pankkonen"
+              class="hero-photo"
+              width="440"
+              height="587"
+              loading="eager"
+              fetchpriority="high"
+            />
+          </picture>
+          <!-- Bottom fade: blends photo into page background -->
+          <div class="photo-fade-bottom"></div>
+        </div>
+        <HeroModel />
       </div>
-      <HeroModel />
+      <HeroModelAbout />
     </div>
 
   </section>
@@ -111,6 +115,7 @@ import BeyondBottomDivider from '../components/BeyondBottomDivider.astro';
 <style>
   /* ─── Hero layout ───────────────────────────────────────────── */
   .hero {
+    transition: margin-bottom 400ms cubic-bezier(0.16, 1, 0.3, 1); /* room for HeroModelAbout */
     min-height: 100vh;
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -207,10 +212,14 @@ import BeyondBottomDivider from '../components/BeyondBottomDivider.astro';
   /* ─── Right column: photo + model ───────────────────────────── */
   /* The width follows the window height, so the whole frame fits     */
   /* above the fold on laptops. 330px = model (~185) + space around.   */
-  .hero-right {
+  .hero-side {
+    position: relative; /* HeroModelAbout hangs from its bottom edge */
     justify-self: center;
     width: 100%;
     max-width: clamp(290px, calc((100svh - 330px) * 0.95), 440px);
+  }
+
+  .hero-right {
     border: 1px solid #2A3860;
     border-radius: 16px;
     overflow: hidden;
@@ -275,6 +284,7 @@ import BeyondBottomDivider from '../components/BeyondBottomDivider.astro';
       text-wrap: balance;
     }
 
+    .hero-side,
     .hero-right {
       display: contents;
     }
